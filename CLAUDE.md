@@ -1,0 +1,36 @@
+# TeensyRGBLED: guidance for AI agents
+
+Battery-powered light toy: Teensy 2.0 (ATmega32U4, 5 V, 16 MHz), 2 RGB LEDs, 1 pushbutton, in a metal case. Firmware is a single Arduino sketch. Planned extension: a potentiometer (ADC) and a speaker. See `docs/roadmap.md`.
+
+## Layout
+
+- `Teensy_RGB_LED/Teensy_RGB_LED.ino`: the whole firmware. **The folder name must equal the sketch name**, or the Arduino IDE refuses to open it.
+- `docs/`: `building.md`, `hardware.md`, `firmware.md` (including known quirks), `roadmap.md`.
+- `.claude/agents/`, `.claude/skills/`: project agents and skills.
+
+## Hardware facts (source of truth: `docs/hardware.md`)
+
+- LED 1 R/G/B = pins 4/5/9, LED 2 R/G/B = pins 10/12/14, all PWM via `analogWrite`.
+- Button = pin 6, `INPUT_PULLUP`, interrupt on CHANGE.
+- Used pins: 4, 5, 6, 9, 10, 12, 14. Do not reuse them.
+- `tone()` and `analogWrite()` share AVR timers. Check for a timer conflict before assigning any new pin.
+
+## Rules
+
+1. **Hardware is not visible to you.** Never claim a pin, ADC channel or timer is free or conflict-free without checking the PJRC Teensy 2.0 pinout and the ATmega32U4 datasheet, and say what you verified. When unsure, say so and ask the owner.
+2. **No hardware, no flashing.** There is no board attached to this machine. Do not claim firmware "works". Say it compiles, or that it is untested on hardware.
+3. **Preserve behaviour** unless asked. The documented behaviour is in `README.md`. Separate refactors from behaviour changes.
+4. Known quirks (16-bit `int` for `millis()`, unseeded `rand()`, blocking `delay()`) are listed in `docs/firmware.md`. Update that list when you fix or add one.
+5. Any pin, wiring or behaviour change must update `docs/hardware.md`, `README.md` and `CHANGELOG.md` in the same commit.
+6. Memory is tiny (2.5 KB RAM on the ATmega32U4). Avoid `String`, dynamic allocation and large tables in RAM.
+7. Keep comments in English, two-space indentation (`.editorconfig`).
+8. Don't commit or push unless asked.
+
+## Building
+
+Arduino IDE 1.8.x plus Teensyduino, board "Teensy 2.0". Teensy 2.0 support depends on the Teensyduino version. See `docs/building.md`. Check with `which arduino-cli` whether a command-line compiler is available before promising a compile check.
+
+## Agents and skills
+
+- Agents: `firmware-engineer`, `hardware-advisor`, `docs-maintainer`.
+- Skills: `build-firmware`, `review-firmware`, `document-hardware`, `plan-hardware-extension`.

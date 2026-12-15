@@ -1,0 +1,31 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Windows / Linux
+Thumbs.db
+*~
+
+# Editors / IDEs
+.vscode/
+.idea/
+*.swp
+
+# Build output (Arduino IDE, arduino-cli, Teensyduino)
+build/
+*.hex
+*.elf
+*.eep
+*.o
+*.d
+*.a
+*.map
+
+# Local Claude Code state (the shared agents/skills in .claude/ ARE tracked)
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Secrets, just in case
+.env
