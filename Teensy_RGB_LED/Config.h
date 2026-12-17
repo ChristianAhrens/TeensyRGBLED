@@ -1,0 +1,31 @@
+// Tunable constants. Values are starting points from docs/design.md and
+// docs/architecture.md, to be tuned on the real box.
+#ifndef CONFIG_H
+#define CONFIG_H
+
+#include <stdint.h>
+
+namespace cfg {
+
+// Button
+static const unsigned long kDebounceMs = 20;
+static const unsigned long kLongPressMs = 2000;
+
+// Pot
+static const unsigned long kPotPeriodMs = 5;     // how often the ADC is read
+static const uint16_t kPotHysteresis = 16;       // ADC counts at zone borders
+static const uint16_t kPotMoveThreshold = 8;     // ADC counts for "really moved"
+
+// Selection mode
+static const unsigned long kEntryCueMs = 300;    // light sweep on entry
+static const unsigned long kPulsePeriodMs = 500; // about 2 Hz soft pulse
+static const unsigned long kConfirmMs = 150;     // bright flash on selection
+static const unsigned long kSelectTimeoutMs = 30000;
+
+// Stub programs (skeleton only)
+static const uint8_t kStubDim = 40;
+static const uint8_t kStubBright = 255;
+
+}  // namespace cfg
+
+#endif

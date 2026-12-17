@@ -1,39 +1,60 @@
 # TeensyRGBLED
 
-A rugged, battery-powered light toy built around a **Teensy 2.0**: one pushbutton, two RGB LEDs, a metal case and a power switch. Press the button and the LEDs play one of several colour sequences.
-
-It started in 2017 as a toy for a toddler. It turned out to be so sturdy and so little like a toy that it never got handed over. It is now a platform for hardware tinkering, with a potentiometer and a speaker planned next (see the [roadmap](docs/roadmap.md)).
-
 ![Platform](https://img.shields.io/badge/board-Teensy%202.0-orange)
 ![MCU](https://img.shields.io/badge/MCU-ATmega32U4-blue)
 ![Framework](https://img.shields.io/badge/framework-Arduino%20%2F%20Teensyduino-00979D)
+![Status](https://img.shields.io/badge/status-under%20construction-yellow)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-## Features
+A sturdy, battery-powered box of light and sound: two RGB LEDs, one button, one knob and a tiny speaker, all driven by a **Teensy 2.0** inside a metal case.
 
-- Two independent RGB LEDs driven with PWM, giving 24-bit colour per LED.
-- One button starts a randomly chosen light show:
+It began in 2017 as a toy for a toddler, but it turned out far too rugged to hand over. Now it is getting a second life as a pocket-sized playground for colours, rhythms and tones.
 
-  | Mode | What you see |
-  |------|--------------|
-  | `PLAY_RGB` | Both LEDs show red, green, then blue, 1 s each |
-  | `PLAY_YMC` | Both LEDs show yellow, magenta, then cyan, 1 s each |
-  | `SWEEP_RGB` | Both LEDs fade red up and down, then green, then blue |
-  | `PLAY_RAND` | Random colours on each LED every 0.4 s, until the next press |
-  | `SWEEP_MOON_SUN` | LED 1 breathes in moonlight white, then LED 2 in sunlight orange |
+## What it will do
 
-- **Party mode:** hold the button for more than 3 seconds and it plays endless random fades. Hold again to leave it.
-- **Attention blinker:** after 10 s without input, one LED fades in a random primary colour so the box doesn't look dead.
-- **Start-up animation:** each LED fades in turn through R, G, B, Y, M, C.
+Six little programs live in the box. You pick one by **holding the button for two seconds**: the box starts flashing one of its six LED colours and plays a matching sound while you **turn the knob** to browse. Press the button to choose. Holding the button again takes you back to the menu from any program.
 
-## Quick start
+| # | Program | What you do with it |
+|---|---------|---------------------|
+| 1 | **Colour studio** | Paint the two LEDs. The knob picks a colour or a brightness, and a press moves on to the next setting. |
+| 2 | **Rhythm machine** | Two drum patterns play together. The knob picks the patterns and their volumes, and the LEDs flash in time. |
+| 3 | **Synth** | The knob is a keyboard. Sweep it to play a pleasant scale, press for a different instrument, and watch the colours follow the notes. |
+| 4 | **Safe cracker** | Find a hidden three-number combination. The LEDs run from cold blue to hot red and the ticks speed up as you get close. |
+| 5 | **Dice** | Choose how many sides, press to roll, and watch a light spin round the colours and slow down to the winner. |
+| 6 | **Night light** | A calm, silent bedside lamp in moonlight or sunlight colours, which slowly fades itself out after 20 minutes. |
 
-1. Install [Arduino IDE 1.8.x](https://www.arduino.cc/en/software) and [Teensyduino](https://www.pjrc.com/teensy/td_download.html).
-2. Open `Teensy_RGB_LED/Teensy_RGB_LED.ino`.
-3. Choose **Tools → Board → Teensy 2.0** and **Tools → USB Type → Serial**.
-4. Press **Upload**, then press the physical button on the Teensy when the Teensy Loader asks.
+Nothing is stored when the box is switched off. It always wakes up in the Colour studio, and the full details of every program are in the [design document](docs/design.md).
 
-See [docs/building.md](docs/building.md) for details, a command-line workflow and troubleshooting.
+## Status: under construction
+
+There is a single line of development, `master`, and it is a construction site. Here is where things stand:
+
+| Area | State |
+|------|-------|
+| Concept and program design | **Done** in [docs/design.md](docs/design.md). Timings, tones and colours are starting values that need tuning on the real box. |
+| Firmware architecture | **Planned** in [docs/architecture.md](docs/architecture.md). |
+| Firmware skeleton | **Written and unit-tested on the host** (button, knob, LEDs, mode manager, selection mode, six placeholder programs). Not yet compiled for the Teensy in the Arduino IDE, and not yet run on the box. |
+| The six real programs | **Not started.** Planned order: Night light, Colour studio, Dice, Safe cracker, Synth, Rhythm machine. |
+| Sound engine | **Not started.** Planned as a custom Timer 3 audio engine on pin 9, see [docs/architecture.md](docs/architecture.md). |
+| Hardware changes | **Not done yet.** Move LED 1 blue to pin 15, add the potentiometer and the speaker, see below. |
+
+What the box does **today** is limited to the skeleton: program 1 runs on power-up, each placeholder program dimly lights its own colour channel, a short press toggles dim and bright, and the long press opens the selection mode with its pulsing menu. There is no sound and none of the real programs yet.
+
+The 2017 firmware (a handful of random light shows and a party mode) is gone from the code, but it is described in [docs/firmware.md](docs/firmware.md) and remains in the git history.
+
+For the open questions and the work packages see the [roadmap](docs/roadmap.md).
+
+## Documentation
+
+| Document | What is in it |
+|----------|---------------|
+| [docs/design.md](docs/design.md) | The six programs, the selection mode, the sound design and the decisions behind them |
+| [docs/architecture.md](docs/architecture.md) | How the firmware is structured, the audio engine plan, tests and milestones |
+| [docs/hardware.md](docs/hardware.md) | Pin map, planned rewiring, the speaker circuit and its power estimates |
+| [docs/roadmap.md](docs/roadmap.md) | Work packages and open decisions |
+| [docs/building.md](docs/building.md) | Toolchain, flashing, host tests, troubleshooting |
+| [docs/firmware.md](docs/firmware.md) | The 2017 firmware and its known quirks (history) |
+| [CHANGELOG.md](CHANGELOG.md) | What changed, and when |
 
 ## Hardware
 
@@ -44,37 +65,41 @@ See [docs/building.md](docs/building.md) for details, a command-line workflow an
 | Pushbutton | Pin 6, to GND, internal pull-up |
 | Battery pack and power switch | The switch cuts the Teensy off from the batteries |
 | Metal case | Very sturdy |
+| **Planned:** potentiometer | Wiper on pin 21 (`A0`) |
+| **Planned:** 8 Ω micro speaker | 0.7 inch, on pin 9, driven directly through a resistor and a DC-blocking capacitor |
 
-Pin assignments:
+Pins in the box today: LED 1 R / G / B on 4 / 5 / 9, LED 2 R / G / B on 10 / 12 / 14, button on 6.
 
-| Function | Pin |
-|----------|-----|
-| LED 1 R / G / B | 4 / 5 / 9 |
-| LED 2 R / G / B | 10 / 12 / 14 |
-| Button | 6 |
+**Planned rewiring:** LED 1 blue moves from pin 9 to pin 15, so that Timer 3 and pin 9 are free for the sound engine. After the resolder, the one line `LED1_BLUE_PIN` in [`Teensy_RGB_LED/pins.h`](Teensy_RGB_LED/pins.h) changes from 9 to 15. Wiring, power estimates and open points are in [docs/hardware.md](docs/hardware.md).
 
-Full wiring notes, free pins and the analogue/audio extension plans are in [docs/hardware.md](docs/hardware.md).
+## Build and flash
 
-## Using the box
+1. Install [Arduino IDE 1.8.x](https://www.arduino.cc/en/software) and [Teensyduino](https://www.pjrc.com/teensy/td_download.html).
+2. Open `Teensy_RGB_LED/Teensy_RGB_LED.ino`.
+3. Choose **Tools → Board → Teensy 2.0** and **Tools → USB Type → Serial**.
+4. Press **Upload**, then press the physical button on the Teensy when the Teensy Loader asks.
 
-1. Flip the power switch. You'll see the start-up animation.
-2. **Press and release** the button to start a random light show. A show runs to its end before the next press is handled.
-3. **Hold for more than 3 s** to toggle party mode.
-4. Leave it alone for 10 s and it will blink to get your attention.
+The skeleton expects the **potentiometer on pin 21**. Without it the pin floats, and the selection menu jumps around at random. More details and troubleshooting are in [docs/building.md](docs/building.md).
+
+**Host tests.** The logic is tested without a board, on any machine with a C++ compiler:
+
+```
+make -C test
+```
+
+These tests do not compile the Arduino-specific code, so a green run does not prove the sketch builds in the IDE.
 
 ## Repository layout
 
 ```
 Teensy_RGB_LED/          Arduino sketch (folder name must match the .ino name)
-  Teensy_RGB_LED.ino
-docs/
-  building.md            Toolchain, upload, troubleshooting
-  hardware.md            Pinout, wiring, free pins, extension notes
-  firmware.md            How the firmware works, plus known quirks
-  roadmap.md             Planned work: potentiometer (ADC) and speaker
-.claude/
-  agents/                Claude Code subagent definitions
-  skills/                Claude Code skills (repeatable workflows)
+  Teensy_RGB_LED.ino     setup() and loop() only
+  App, Button, Pot,      Mode manager, input handling, LEDs, programs
+  Leds, Program(s)
+  Hal*, pins.h, Config.h Hardware access, pins and tunable constants
+test/                    Host-side tests of the logic (make -C test)
+docs/                    Design, architecture, hardware, roadmap, building
+.claude/                 Claude Code agents and skills
 CLAUDE.md                Project context for AI coding agents
 CHANGELOG.md  CONTRIBUTING.md  LICENSE
 ```
@@ -87,10 +112,10 @@ The repo ships project context and helpers for [Claude Code](https://claude.com/
 - Agents in [`.claude/agents/`](.claude/agents): `firmware-engineer`, `hardware-advisor`, `docs-maintainer`.
 - Skills in [`.claude/skills/`](.claude/skills): `build-firmware`, `review-firmware`, `document-hardware`, `plan-hardware-extension`.
 
-## Status
+## Contributing
 
-The firmware is a 2017 hand-written sketch. It works but is clumsy, and [docs/firmware.md](docs/firmware.md) lists its known quirks honestly. It is kept behaviour-compatible until the hardware extension work begins.
+This is a personal hobby project, so please open an issue before anything larger. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-[MIT](LICENSE). The file header of the sketch credits the Arduino *Fading* example by David A. Mellis and Tom Igoe, which is public domain.
+[MIT](LICENSE).

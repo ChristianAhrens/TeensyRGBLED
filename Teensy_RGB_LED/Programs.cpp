@@ -1,0 +1,50 @@
+// Skeleton programs. Each lights its own colour channel dimly, and a short
+// press toggles dim and bright, which proves the event path on the real box.
+// The six real programs (docs/design.md) replace these one by one.
+#include "Program.h"
+#include "Config.h"
+
+// Only one program's state exists at a time: a different program always
+// starts clean, so a union saves RAM (see docs/architecture.md).
+struct StubState {
+  bool bright;
+};
+union ProgState {
+  StubState stub;
+};
+static ProgState g_state;
+
+static void stubShow(Ctx &c, uint8_t channel)
+{
+  c.leds.clear();
+  c.leds.set(channel, g_state.stub.bright ? cfg::kStubBright : cfg::kStubDim);
+}
+
+#define DEFINE_STUB(N)                                      \
+  static void start##N(Ctx &c)  { g_state.stub.bright = false; stubShow(c, N); } \
+  static void pause##N(Ctx &)   {}                          \
+  static void resume##N(Ctx &c) { stubShow(c, N); }         \
+  static void update##N(Ctx &c)                             \
+  {                                                         \
+    if (c.shortPress) {                                     \
+      g_state.stub.bright = !g_state.stub.bright;           \
+      stubShow(c, N);                                       \
+    }                                                       \
+  }
+
+DEFINE_STUB(0)
+DEFINE_STUB(1)
+DEFINE_STUB(2)
+DEFINE_STUB(3)
+DEFINE_STUB(4)
+DEFINE_STUB(5)
+
+// Program 1 to 6 = channels LED 1 R, G, B and LED 2 R, G, B.
+const Program kPrograms[kProgramCount] = {
+  { start0, pause0, resume0, update0 },
+  { start1, pause1, resume1, update1 },
+  { start2, pause2, resume2, update2 },
+  { start3, pause3, resume3, update3 },
+  { start4, pause4, resume4, update4 },
+  { start5, pause5, resume5, update5 },
+};

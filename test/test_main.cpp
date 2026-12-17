@@ -1,0 +1,15 @@
+#include <stdio.h>
+#include "test_helpers.h"
+
+int g_failures = 0;
+int g_checks = 0;
+
+int main()
+{
+  test_button();
+  test_pot();
+  test_color();
+  test_app();
+  printf("%d checks, %d failures\n", g_checks, g_failures);
+  return g_failures == 0 ? 0 : 1;
+}

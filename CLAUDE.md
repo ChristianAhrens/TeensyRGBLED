@@ -4,7 +4,8 @@ Battery-powered light toy: Teensy 2.0 (ATmega32U4, 5 V, 16 MHz), 2 RGB LEDs, 1 p
 
 ## Layout
 
-- `Teensy_RGB_LED/Teensy_RGB_LED.ino`: the whole firmware. **The folder name must equal the sketch name**, or the Arduino IDE refuses to open it.
+- `Teensy_RGB_LED/`: the firmware, split into modules (`App`, `Button`, `Pot`, `Leds`, `Program(s)`, `Hal*`, `pins.h`, `Config.h`). **The folder name must equal the sketch name**, or the Arduino IDE refuses to open it. Only `Hal_arduino.cpp` and the `.ino` may use Arduino functions; everything else must compile on the host.
+- `test/`: host tests. Run `make -C test` after every logic change. It does not compile the AVR-specific code.
 - `docs/`: `building.md`, `hardware.md`, `firmware.md` (including known quirks), `design.md` (program-selection concept), `architecture.md` (firmware plan), `roadmap.md`.
 - `.claude/agents/`, `.claude/skills/`: project agents and skills.
 
@@ -29,7 +30,7 @@ Battery-powered light toy: Teensy 2.0 (ATmega32U4, 5 V, 16 MHz), 2 RGB LEDs, 1 p
 
 ## Building
 
-Arduino IDE 1.8.x plus Teensyduino, board "Teensy 2.0". Teensy 2.0 support depends on the Teensyduino version. See `docs/building.md`. Check with `which arduino-cli` whether a command-line compiler is available before promising a compile check.
+Arduino IDE 1.8.x plus Teensyduino, board "Teensy 2.0". Teensy 2.0 support depends on the Teensyduino version. See `docs/building.md`. No AVR toolchain is installed on the development machine, so the real sketch can only be compiled by the owner in the Arduino IDE. Say so instead of claiming it builds.
 
 ## Agents and skills
 

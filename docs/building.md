@@ -7,9 +7,19 @@
 
 > **Version caveat.** Teensy 2.0 is an old board. Support for it depends on the Teensyduino and Arduino IDE versions. The sketch was written against Arduino IDE 1.8.x with Teensyduino of that era. If a current Teensyduino no longer lists "Teensy 2.0", install an older pair. The Arduino IDE 1.8.x line is the safest choice. Verify and update this page when you do.
 
+## Host tests (no board needed)
+
+The pure logic (button, pot, colours, the mode manager) has tests that run on the development machine with any C++11 compiler:
+
+```
+make -C test
+```
+
+This does **not** compile the Arduino-specific code (`Hal_arduino.cpp`, the sketch file), so a green test run does not prove that the sketch builds in the Arduino IDE.
+
 ## Arduino IDE
 
-1. Open `Teensy_RGB_LED/Teensy_RGB_LED.ino`. The sketch **must** stay in a folder with the same name.
+1. Open `Teensy_RGB_LED/Teensy_RGB_LED.ino`. The sketch **must** stay in a folder with the same name. The IDE builds all files in that folder.
 2. **Tools → Board → Teensy 2.0**
 3. **Tools → USB Type → Serial** (any type works for the current firmware)
 4. **Tools → CPU Speed → 16 MHz**

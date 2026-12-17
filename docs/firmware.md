@@ -1,5 +1,7 @@
 # Firmware
 
+> **This page describes the 2017 firmware**, which the new skeleton replaced. The current structure is in [architecture.md](architecture.md), and the target behaviour in [design.md](design.md). The quirks below were the reasons for the rewrite: the new code uses `unsigned long` timestamps, has no `delay()` and polls the button instead of using an interrupt.
+
 Single sketch: `Teensy_RGB_LED/Teensy_RGB_LED.ino` (about 400 lines, Arduino C++).
 
 ## Structure

@@ -130,6 +130,8 @@ No board is attached to this machine and no AVR toolchain is installed, so the p
 
 ## Milestones
 
+**Status:** milestone 2 (skeleton) is written, with host tests. It has not been compiled for the AVR or run on the box. Milestone 1 is partly done (host tests, old sketch replaced), and the build path was decided.
+
 1. **Tooling:** decide the build path, add host tests for the pure logic, tag the old sketch in git as `legacy-2017`.
 2. **Skeleton:** `pins.h`, `Button`, `Pot`, `Leds`, `App`, empty programs. Selection mode with LED feedback only. Hardware: LED 1 blue moved to pin 15, pot on pin 21.
 3. **Audio engine** on a breadboard first: speaker circuit, resistor value, pops, ISR load.

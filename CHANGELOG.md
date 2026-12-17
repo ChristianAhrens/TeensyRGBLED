@@ -14,6 +14,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 - Firmware architecture plan (`docs/architecture.md`) and speaker circuit decision.
 
 ### Changed
+- **Firmware rewritten as a skeleton** (button, pot, LEDs, mode manager, selection mode, placeholder programs), replacing the 2017 sketch. Host tests in `test/`.
 - Sketch kept at `Teensy_RGB_LED/Teensy_RGB_LED.ino`. The Arduino IDE needs the folder name to match the sketch name.
 
 ## 2017-04-23

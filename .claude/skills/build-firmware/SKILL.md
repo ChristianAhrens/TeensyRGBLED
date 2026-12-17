@@ -5,6 +5,8 @@ description: Compile-check the Teensy 2.0 sketch and report errors and memory us
 
 # Build firmware
 
+0. Always run the host tests first: `make -C test`. They cover the pure logic and need only a C++ compiler. They do **not** compile the AVR-specific code, so say that explicitly when reporting.
+
 1. Check what toolchain exists: `which arduino-cli arduino teensy_post_compile`, and look for `/Applications/Arduino.app` or `~/Library/Arduino15`.
 2. If `arduino-cli` has a Teensy AVR core that offers Teensy 2.0 (check `arduino-cli board listall | grep -i teensy`), compile with the matching FQBN, for example:
    `arduino-cli compile --fqbn <fqbn-for-teensy2> Teensy_RGB_LED --build-path build`

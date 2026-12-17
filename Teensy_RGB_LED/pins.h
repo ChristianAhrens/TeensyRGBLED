@@ -1,0 +1,25 @@
+// Pin assignments. Source of truth for the wiring: docs/hardware.md
+#ifndef PINS_H
+#define PINS_H
+
+#include <stdint.h>
+
+// LED 1 blue is on pin 9 in the box today. The plan is to resolder it to pin 15,
+// so that Timer 3 (pin 9 = OC3A) is free for the audio engine, see
+// docs/hardware.md. After the resolder, change the 9 below to 15. Pin 9 must
+// not be used for the LED once the audio engine exists.
+#ifndef LED1_BLUE_PIN
+#define LED1_BLUE_PIN 9
+#endif
+
+static const uint8_t kButtonPin = 6;   // INPUT_PULLUP, switches to GND
+// The pot is on pin 21 (A0 in the Teensy core). The HAL uses the A0 macro.
+
+// Channel numbers: 0..2 = LED 1 R, G, B and 3..5 = LED 2 R, G, B.
+static const uint8_t kChannelCount = 6;
+static const uint8_t kChannelPins[kChannelCount] = {
+  4, 5, LED1_BLUE_PIN,   // LED 1 R, G, B
+  10, 12, 14             // LED 2 R, G, B
+};
+
+#endif
