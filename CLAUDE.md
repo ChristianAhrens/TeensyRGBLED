@@ -5,7 +5,7 @@ Battery-powered light toy: Teensy 2.0 (ATmega32U4, 5 V, 16 MHz), 2 RGB LEDs, 1 p
 ## Layout
 
 - `Teensy_RGB_LED/Teensy_RGB_LED.ino`: the whole firmware. **The folder name must equal the sketch name**, or the Arduino IDE refuses to open it.
-- `docs/`: `building.md`, `hardware.md`, `firmware.md` (including known quirks), `design.md` (program-selection concept), `roadmap.md`.
+- `docs/`: `building.md`, `hardware.md`, `firmware.md` (including known quirks), `design.md` (program-selection concept), `architecture.md` (firmware plan), `roadmap.md`.
 - `.claude/agents/`, `.claude/skills/`: project agents and skills.
 
 ## Hardware facts (source of truth: `docs/hardware.md`)

@@ -42,13 +42,14 @@
 
 - [ ] Hardware: resolder LED 1 blue to pin 15, add the pot and the speaker.
 - [ ] Non-blocking core: scheduler, debounced button with short/long press detection, smoothed pot reading, non-blocking sound player.
+  The plan is in [architecture.md](architecture.md). Implementation order: Night light, Colour studio, Dice, Safe cracker, Synth, Rhythm machine.
 - [ ] Program-selection mode with LED channel flash plus a distinct sound per program.
 - [ ] The six programs, once defined.
 - [ ] Update `docs/hardware.md` and `CLAUDE.md` pin lists, README usage, and add a manual test checklist.
 
 ## Later
 
-- [ ] Command-line build recipe that has actually been tested (`arduino-cli`, or `make` with Teensyduino).
+- [ ] Command-line build recipe that has actually been tested (`arduino-cli`, or `make` with Teensyduino). Not planned for now, see [architecture.md](architecture.md); host tests cover the pure logic instead.
 - [ ] CI that compiles the sketch.
 - [ ] Photos and a wiring diagram in `docs/`.
 - [ ] Wiring schematic (KiCad or a hand sketch).

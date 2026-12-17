@@ -112,7 +112,7 @@ pin 9 --[ R ]--(+)||(-)-- speaker -- GND
 | 150 ohm | about 16 mA | about 2.0 mW | about 1.0 mW |
 | 220 ohm | about 11 mA | about 1.0 mW | about 0.5 mW |
 
-These assume 5 V, a 2.5 V swing around the mean, the 8 ohm speaker resistance only, and the DC-blocking capacitor. They use a design ceiling of about 20 mA per pin (datasheet test condition; the absolute maximum is 40 mA per pin, read from third-party mirrors of the ATmega32U4 datasheet, not verified against the official PDF).
+These assume 5 V, a 2.5 V swing around the mean, the 8 ohm speaker resistance only, and the DC-blocking capacitor. They use a design ceiling of about 20 mA per pin. The ATmega32U4 datasheet (Atmel-7766I, as hosted by SparkFun) gives 40 mA per I/O pin and 200 mA for VCC and GND as **absolute maximums**. The 20 mA is the test condition mentioned for sourcing at 5 V, which I took from a search summary and have not checked in the datasheet text.
 
 **What to expect:**
 

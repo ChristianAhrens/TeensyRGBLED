@@ -11,6 +11,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 - Verified Teensy 2.0 pin map and extension feasibility (potentiometer, speaker) in `docs/hardware.md` and `docs/roadmap.md`.
 - Concept draft for the program-selection mode (`docs/design.md`) and recorded decisions: LED 1 blue moves to pin 15.
+- Firmware architecture plan (`docs/architecture.md`) and speaker circuit decision.
 
 ### Changed
 - Sketch kept at `Teensy_RGB_LED/Teensy_RGB_LED.ino`. The Arduino IDE needs the folder name to match the sketch name.
