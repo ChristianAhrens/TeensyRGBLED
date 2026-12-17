@@ -102,10 +102,11 @@ The pot paints the two LEDs. A short press steps through five states, then wraps
 | D | Brightness of LED 2 | LED 2 |
 | E | Nothing (no-modification mode) | none, both LEDs steady |
 
-- The LED being edited flashes so you can tell which one and that it is in edit mode. The flash must not hide the colour (for example mostly on, briefly off).
+- **Edit flash (decided):** the LED being edited flashes at about 1.5 Hz, on for roughly 75 % of each cycle and dipped to about 20 % of its brightness for the rest. The colour stays readable at all times, and the dip shows that it is in edit mode.
 - **Colour sweep:** the pot's one dimension maps linearly onto a path through the RGB spectrum (a hue sweep at full saturation). Decided: a plain hue wheel (red, yellow, green, cyan, blue, magenta) at full saturation, with no white or off end.
 - **Brightness:** scales the colour. Use a gamma curve so the pot feels even to the eye, and keep in mind that 8-bit PWM loses colour accuracy at low brightness.
 - **Pot behaviour on state change (decided):** the value jumps to the pot position immediately, with no pickup logic. The pot always feels live.
+- **Defaults (decided):** LED 1 is orange (hue about 30 degrees on the wheel, roughly RGB 255, 128, 0) and LED 2 is cyan (hue 180 degrees, RGB 0, 255, 255), both at about 50 % brightness. "50 %" means the middle of the brightness scale as the pot would give it, through the same gamma curve, not 50 % PWM duty. Both colours are on the pot's hue wheel, so the first edit does not change the character of the colour. The orange and cyan match the rhythm machine's LED colours.
 - Starts in state E (steady) after power-up or entering the program. Settings are **not** saved, so every power-up begins from the same default colours (decided, see the global decisions).
 - No sound is required. A tiny tick on each state change is an option.
 
@@ -278,6 +279,6 @@ These follow from the concept and from [firmware.md](firmware.md). They are prop
 ## Open questions
 
 - Program 2: the pattern entries and the LED colours are untested starting values.
-- Program 1: the default colours and brightness at power-up (nothing is saved now).
+- Program 1: whether the pot's brightness range has a dim floor (so an edited LED can never go fully dark) or goes down to off.
 - Speaker type and drive circuit (the pin is 9).
 - Selection sounds: the actual notes and timings, to be tuned by ear.
