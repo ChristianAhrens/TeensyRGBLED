@@ -50,6 +50,7 @@ For the open questions and the work packages see the [roadmap](docs/roadmap.md).
 |----------|---------------|
 | [docs/design.md](docs/design.md) | The six programs, the selection mode, the sound design and the decisions behind them |
 | [docs/architecture.md](docs/architecture.md) | How the firmware is structured, the audio engine plan, tests and milestones |
+| [docs/audio-engine.md](docs/audio-engine.md) | The sound engine: timer setup, voices, sound format, power policy and bring-up plan |
 | [docs/hardware.md](docs/hardware.md) | Pin map, planned rewiring, the speaker circuit and its power estimates |
 | [docs/roadmap.md](docs/roadmap.md) | Work packages and open decisions |
 | [docs/building.md](docs/building.md) | Toolchain, flashing, host tests, troubleshooting |

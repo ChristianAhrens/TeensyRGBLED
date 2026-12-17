@@ -67,6 +67,8 @@ loop():
 
 ## Audio engine (Timer 3)
 
+> The detailed design, including the power policy, the sound format and the test plan, is in [audio-engine.md](audio-engine.md). The summary below is kept for orientation.
+
 Hardware facts (read in the ATmega32U4 datasheet, Table 14-4 and the interrupt vector table): Timer 3 has a *Fast PWM, 9-bit* mode (mode 6, TOP = 0x01FF, compare value updated at TOP) and an overflow interrupt vector. OC3A is pin 9.
 
 Proposed setup, *to verify against the register descriptions before coding*:
@@ -81,7 +83,7 @@ Voices and sounds:
 - A **sound** is a short list of steps in flash. Each step has a start frequency, an end frequency (for sweeps), a duration, a volume and an envelope shape. That covers beeps, plucks, falling-sweep kicks, ticks, rattle and the selection sounds.
 - `Audio::update(now)` advances the player, which writes only voice parameters. The ISR never reads flash tables except the wavetable and never allocates.
 - API sketch: `Audio::play(const Sound*)`, `Audio::noteOn(voice, freq, instrument)`, `Audio::stop()`, `Audio::setMasterVolume(v)`.
-- **Idle:** `Audio::stop()` ramps the duty to 50 %, stops Timer 3 and turns pin 9 into a high-impedance input. Starting a sound ramps from 50 % again. This avoids pops through the DC-blocking capacitor, see [hardware.md](hardware.md).
+- **Idle (decided):** the output is switched off whenever nothing plays, because the running carrier alone is estimated to draw 7 to 10 mA. Timer 3 stops and pin 9 becomes a high-impedance input. A soft-start ramp is used only after a long pause. See [audio-engine.md](audio-engine.md).
 - **Estimated load:** the ISR overhead at 31.25 kHz plus a sample render every other call is estimated at roughly a quarter of the CPU, from cycle counting by hand. **Not measured.** Measure it on the box early, with a timing counter inside the ISR.
 - `millis()` runs from Timer 0 and is not affected, except for tens of microseconds of delay while the Timer 3 ISR runs.
 

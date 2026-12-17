@@ -43,7 +43,11 @@
 - [ ] Hardware: resolder LED 1 blue to pin 15, add the pot and the speaker.
 - [ ] Non-blocking core: scheduler, debounced button with short/long press detection, smoothed pot reading, non-blocking sound player.
   The plan is in [architecture.md](architecture.md). Implementation order: Night light, Colour studio, Dice, Safe cracker, Synth, Rhythm machine.
-- [ ] Program-selection mode with LED channel flash plus a distinct sound per program.
+- [ ] Sound engine on Timer 3: two voices, volume, noise and sweeps. Design in [audio-engine.md](audio-engine.md).
+  - [ ] `AudioCore` and `AudioPower` with host tests, and the thin AVR glue.
+  - [ ] Host WAV renderer for auditioning sounds on the Mac.
+  - [ ] Audio bring-up sketch and breadboard checklist (current draw, pops, resistor and capacitor values).
+- [ ] Program-selection mode with LED channel flash plus a distinct sound per program (the LED part exists in the skeleton).
 - [ ] The six programs, once defined.
 - [ ] Update `docs/hardware.md` and `CLAUDE.md` pin lists, README usage, and add a manual test checklist.
 

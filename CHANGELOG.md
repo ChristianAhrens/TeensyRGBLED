@@ -12,6 +12,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 - Verified Teensy 2.0 pin map and extension feasibility (potentiometer, speaker) in `docs/hardware.md` and `docs/roadmap.md`.
 - Concept draft for the program-selection mode (`docs/design.md`) and recorded decisions: LED 1 blue moves to pin 15.
 - Firmware architecture plan (`docs/architecture.md`) and speaker circuit decision.
+- Sound engine design (`docs/audio-engine.md`), including the finding that a running PWM carrier draws an estimated 7 to 10 mA even in silence.
 
 ### Changed
 - **Firmware rewritten as a skeleton** (button, pot, LEDs, mode manager, selection mode, placeholder programs), replacing the 2017 sketch. Host tests in `test/`.
