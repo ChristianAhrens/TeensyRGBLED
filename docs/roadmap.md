@@ -15,7 +15,7 @@
 ### Wiring (to be confirmed by the owner)
 
 - **Pot:** outer legs to Vcc and GND, wiper to pin 21. Use the same Vcc rail as the Teensy so the reading is ratiometric. A 10 kΩ linear pot is a good default (my suggestion, not a verified requirement).
-- **Speaker:** pin, series resistor, speaker, GND. Direct drive is fine for a tiny piezo or a small speaker if the resistor keeps the current within the pin limit. For anything louder, use a transistor or a small amplifier module. Check the pin current limit in the datasheet first.
+- **Speaker (decided):** pin 9, series resistor (about 120 ohm), DC-blocking capacitor (100 to 220 uF), 8 ohm micro speaker, GND. Details and estimates in [hardware.md](hardware.md).
 
 ### Firmware impact
 
@@ -34,7 +34,8 @@
 - [x] Define the six programs: all six are specified in [design.md](design.md). Values like timings and tick rates are still to be tuned on the box.
 - [x] Existing light shows, party mode and idle blinker: dropped. Details in [design.md](design.md).
 - [x] Speaker pin: 9 (Timer 3 audio engine instead of `tone()`).
-- [ ] Speaker type and drive circuit.
+- [x] Speaker: 8 ohm micro 0.7 inch, driven directly from pin 9 via a series resistor and a DC-blocking capacitor (see [hardware.md](hardware.md)).
+- [ ] Breadboard test of the speaker circuit (loudness, resistor value, pops) before any soldering.
 - [ ] Space in the case, and where the pot knob and speaker can go.
 
 ### Work packages

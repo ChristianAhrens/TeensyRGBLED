@@ -35,7 +35,7 @@ Please measure or photograph these and fill them in.
 |--------|--------|
 | **Move LED 1 blue from pin 9 to pin 15** | Resolder one wire. Pin 15 is on Timer 1 and `tone()` uses Timer 3, so sound no longer disturbs the LEDs. Update `g_ledPin1B` in the sketch at the same time. |
 | **Add potentiometer** | Wiper to pin 21 (`A0`), outer legs to Vcc and GND. |
-| **Add speaker** | On **pin 9** (OC3A, freed by moving LED 1 blue), driven by a custom Timer 3 PWM audio engine rather than `tone()`. Needs a series resistor/capacitor or transistor driver. See [design.md](design.md). |
+| **Add speaker** | 8 ohm micro speaker (0.7 inch, about 18 mm) on **pin 9** (OC3A, freed by moving LED 1 blue), driven by a custom Timer 3 PWM audio engine rather than `tone()`. **Direct drive** with a series resistor and a DC-blocking capacitor, no driver stage. See [Speaker circuit](#speaker-circuit-decided-direct-drive) and [design.md](design.md). |
 
 The battery supply is considered finished: it supplies fixed power and needs no further work.
 
@@ -89,6 +89,40 @@ Options for the conflict (**the owner chose option 1**, see [roadmap](roadmap.md
 3. Avoid `tone()` and generate sound some other way, such as toggling a pin from the main loop. This costs timing accuracy and fights with the animations.
 
 Not verified: the per-pin current limit of the ATmega32U4 (20 mA is the usual figure; check the datasheet) and the battery voltage in the box. Both matter for the speaker circuit and for the pot (see the roadmap).
+
+## Speaker circuit (decided: direct drive)
+
+Decision: drive the 8 ohm micro speaker directly from pin 9, with only passive parts, to keep the battery drain minimal and the box simple. No transistor and no amplifier module.
+
+```
+pin 9 --[ R ]--(+)||(-)-- speaker -- GND
+               C
+```
+
+- **R:** about 120 ohm, to be tuned on a breadboard. It limits the pin current. Anything from about 100 to 150 ohm is the range to try.
+- **C:** a DC-blocking electrolytic, about 100 to 220 uF, **positive side toward the resistor and the pin**. Without it, the PWM's average level (about 2.5 V at 50 % duty) would push a constant DC current through the voice coil, wasting battery and heating it.
+- **Optional:** a small 100 nF ceramic across the speaker is not needed for sound and is left out until a test shows a need.
+
+**Estimates** (my calculation, not measured):
+
+| R | Peak pin current | Speaker power, full-scale square | Speaker power, full-scale sine |
+|---|------------------|----------------------------------|--------------------------------|
+| 100 ohm | about 23 mA | about 4.3 mW | about 2.1 mW |
+| 120 ohm | about 19.5 mA | about 3.1 mW | about 1.5 mW |
+| 150 ohm | about 16 mA | about 2.0 mW | about 1.0 mW |
+| 220 ohm | about 11 mA | about 1.0 mW | about 0.5 mW |
+
+These assume 5 V, a 2.5 V swing around the mean, the 8 ohm speaker resistance only, and the DC-blocking capacitor. They use a design ceiling of about 20 mA per pin (datasheet test condition; the absolute maximum is 40 mA per pin, read from third-party mirrors of the ATmega32U4 datasheet, not verified against the official PDF).
+
+**What to expect:**
+
+- A few milliwatts is **quiet**, which matches the goal (low battery drain, gentle for a toddler). It is not loud. How audible it is depends on the speaker's sensitivity, which I don't know for the actual part. Check its datasheet, and **test on a breadboard before cutting into the case**.
+- A 0.7 inch speaker has little output below a few hundred hertz. The exact range depends on the part (check its resonance frequency and range). The sound design therefore avoids low pitches, see [design.md](design.md).
+- Power draw: the speaker current is at most the ~20 mA pin current while sounding, and none when the audio output is idle. The batteries are barely affected.
+- The ADC reference is the supply rail. A pin current of up to 20 mA is a small load, so the pot reading should be little disturbed. Average the readings anyway.
+- **Pops:** the capacitor charges and discharges when sound starts and stops. Ramp the duty cycle smoothly from and to 50 % at the start and end of each sound. When the output is idle for a long time (Night light), set pin 9 to an input (high impedance), so no current flows.
+- **Upgrade path, only if it is too quiet:** a single NPN transistor stage or a small amplifier module. Not planned.
+- The case is metal, so the speaker needs a hole or a grille in front of it, or the sound is muffled. Where it goes is still open.
 
 ## Safety notes
 

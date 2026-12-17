@@ -132,7 +132,7 @@ A short press steps through the four states and wraps around.
 
 The pot acts as an always-live keyboard.
 
-- **Scale (decided):** major pentatonic over 3 octaves, which makes 15 notes. Any sweep sounds good. Proposed start: C4 (C D E G A, repeated up to A6). The absolute range is to be tuned on the real speaker, since a small speaker may sound better higher up.
+- **Scale (decided):** major pentatonic over 3 octaves, which makes 15 notes. Any sweep sounds good. Proposed start: C4 (C D E G A, repeated up to A6). The absolute range is to be tuned on the real speaker. A 0.7 inch speaker is weak at low pitches, so the range will probably start an octave higher (about C5).
 - **Triggering (decided):** each time the pot crosses into a new scale step, a note plays and decays. Sweeping plays a run. Holding the pot still lets the sound fade to silence. The button is not needed to play, so the reserved long press does not clash.
 - **Step detection:** the pot range is split into 15 zones with hysteresis at each boundary, so noise on the ADC does not retrigger a note while the pot rests near an edge. The same note is not retriggered.
 - **Short press (decided):** switches to the next instrument, wrapping around, and plays that instrument's demo note so you hear what you got.
@@ -250,7 +250,13 @@ Decided: do not use `tone()`. After LED 1 blue leaves pin 9, Timer 3 is free, an
 - noise and pitch sweeps for drum-like sounds, useful for the dice, safe cracker and synth too;
 - cost: custom code that has to be tuned on the real hardware, and a CPU load from the interrupt (probably fine at about 8 to 16 kHz sample rate, but not measured).
 
-This puts the **speaker on pin 9** (decided), not pin 7 or 8. The speaker needs a driver (series resistor and capacitor as a minimum, or a transistor), because it is fed a PWM signal. The exact circuit is not decided yet.
+This puts the **speaker on pin 9** (decided), not pin 7 or 8. The speaker is an 8 ohm micro speaker (0.7 inch) driven directly through a series resistor and a DC-blocking capacitor, see [hardware.md](hardware.md#speaker-circuit-decided-direct-drive).
+
+**Consequences of a tiny, directly driven speaker for the sound design:**
+
+- **Quiet by design.** Only a few milliwatts. The engine should use the full 8-bit range for the loudest sound and scale the others down, so the loud state is as loud as the hardware allows.
+- **Little bass.** A 0.7 inch speaker is weak below a few hundred hertz (part-dependent, not verified). The "low thump" of the rhythm machine should therefore be a short falling sweep that starts higher (a few hundred hertz) rather than a true low note, so it still reads as a kick. The Synth range, which starts around C4 (262 Hz), should probably start an octave higher. Both are to be tuned by ear.
+- **No pops.** Start and end each sound with a duty-cycle ramp from and to 50 %, and put pin 9 in high impedance when the audio is idle.
 
 ## Hardware used
 
@@ -280,5 +286,6 @@ These follow from the concept and from [firmware.md](firmware.md). They are prop
 
 - Program 2: the pattern entries and the LED colours are untested starting values.
 - Program 1: whether the pot's brightness range has a dim floor (so an edited LED can never go fully dark) or goes down to off.
-- Speaker type and drive circuit (the pin is 9).
+- Where the speaker sits in the metal case, and the sound hole.
+- The actual resistor value (about 120 ohm to start), found on a breadboard.
 - Selection sounds: the actual notes and timings, to be tuned by ear.
