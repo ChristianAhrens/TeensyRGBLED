@@ -195,6 +195,47 @@ A calm bedside lamp. It is silent.
 - **Start state:** moon, at the brightness of the pot's current position.
 - **Long press:** reserved, enters program selection.
 
+### Program 2: pattern bank (draft, to tune by ear)
+
+Each pattern is **16 steps** (one bar of 16th notes), as a 16-bit mask. The pot selects from a bank of **8 presets**, so each bank has 8 pot zones (with hysteresis, like the selection mode). Zone 0 is empty (silent), so a pattern can be muted by the pot. Zones are ordered from sparse to busy, so a sweep reads as "more and more".
+
+**Bank A, low "thump" voice** (starting set):
+
+| Zone | Steps (step 1 first) | Hits | Bit mask (bit 0 = step 1) |
+|------|----------------------|------|------|
+| 0 | `................` | 0 | `0x0000` |
+| 1 | `x...............` | 1 | `0x0001` |
+| 2 | `x.......x.......` | 2 | `0x0101` |
+| 3 | `x...x...x...x...` | 4 | `0x1111` |
+| 4 | `x..x..x...x.x...` | 5 | `0x1449` |
+| 5 | `x.x...x.x.x...x.` | 6 | `0x4545` |
+| 6 | `x.xx..x.x.xx..x.` | 8 | `0x4D4D` |
+| 7 | `x.xx.x.xx.x.xx.x` | 10 | `0xB5AD` |
+
+**Bank B, high "tick" voice** (starting set):
+
+| Zone | Steps (step 1 first) | Hits | Bit mask (bit 0 = step 1) |
+|------|----------------------|------|------|
+| 0 | `................` | 0 | `0x0000` |
+| 1 | `....x.......x...` | 2 | `0x1010` |
+| 2 | `..x...x...x...x.` | 4 | `0x4444` |
+| 3 | `x.x.x.x.x.x.x.x.` | 8 | `0x5555` |
+| 4 | `x.xxx.x.x.x.x.x.` | 9 | `0x555D` |
+| 5 | `x.x.xxx.x.x.xxx.` | 10 | `0x7575` |
+| 6 | `x.xx.xxx.xx.xxx.` | 11 | `0x76ED` |
+| 7 | `xxxxxxxxxxxxxxxx` | 16 | `0xFFFF` |
+
+Both banks are starting ideas, written with the aim that overlaid pairs work musically. They have not been heard yet, so expect to rewrite entries after listening on the box.
+
+**Decided for the pattern bank:**
+
+- **Tempo:** fixed 100 BPM. A 16th-note step lasts 150 ms (60000 / 100 / 4).
+- **Length:** both patterns are 16 steps, so they stay locked together.
+- **Banks:** separate bank per voice (A low thump, B high tick), 8 presets each.
+- **LEDs:** pattern A flashes LED 1 and pattern B flashes LED 2, each in its own colour. Starting idea: warm orange for A, cool cyan for B, to be tuned on the box. The editing-state hints (brightness, flash shape) from the program 2 spec above apply on top of this.
+- **Timing:** the step clock must not drift. Use `unsigned long` timestamps and advance the next-step time by exactly one step each time (`next += 150`), not "now + 150".
+- **Start state:** both zones at a mid-density preset, for example bank A zone 3 and bank B zone 2, with both volumes at a middle value, so the first listen sounds like a rhythm.
+
 ## Sound engine finding: volume and two voices
 
 Two requirements of the rhythm machine are a problem for `tone()`:
@@ -236,7 +277,7 @@ These follow from the concept and from [firmware.md](firmware.md). They are prop
 
 ## Open questions
 
-- Program 2: the pattern bank and tempo.
+- Program 2: the pattern entries and the LED colours are untested starting values.
 - Program 1: the default colours and brightness at power-up (nothing is saved now).
 - Speaker type and drive circuit (the pin is 9).
 - Selection sounds: the actual notes and timings, to be tuned by ear.
