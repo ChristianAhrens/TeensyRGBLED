@@ -31,6 +31,143 @@ Proposed mapping, to be confirmed:
 | 5 | LED 2 green | 12 |
 | 6 | LED 2 blue | 14 |
 
+## Program line-up (draft)
+
+| Slot | Program | Status |
+|------|---------|--------|
+| 1 | **Colour studio** (default at power-up): pot sets colour or brightness of one LED at a time, short press steps through the editing states | Accepted, see spec |
+| 2 | **Rhythm machine**: two overlaid patterns with a volume each, edited with the pot | Accepted, see spec |
+| 3 | **Synth**: the pot is a live keyboard, pot steps trigger notes, short press = switch instrument, colour follows the note | Accepted, see spec |
+| 4 | **Safe cracker**: find a hidden 3-number combination with the dial, hot/cold hints, press to try each number, fanfare when the safe opens | Accepted, see spec |
+| 5 | **Dice**: pot = number of options (2 to 6), press to roll, a light hops over the colour channels and slows down with ticks, lands with a jingle | Accepted, see spec |
+| 6 | **Night light**: pot = brightness, press toggles moon and sun colours, 20 min timer then slow fade-out, silent | Accepted, see spec |
+
+Candidates for slots 1 and 2: Simon memory game, metronome/heartbeat, reaction game.
+
+The old light shows (RGB, YMC, sweeps, random, moon/sun) are no longer a program. Their colour sweep code can be reused inside the new programs.
+
+## Program specs (draft)
+
+### Program 1: Colour studio
+
+The pot paints the two LEDs. A short press steps through five states, then wraps around.
+
+| State | Pot controls | Flashing LED |
+|-------|--------------|--------------|
+| A | Colour of LED 1 | LED 1 |
+| B | Brightness of LED 1 | LED 1 |
+| C | Colour of LED 2 | LED 2 |
+| D | Brightness of LED 2 | LED 2 |
+| E | Nothing (no-modification mode) | none, both LEDs steady |
+
+- The LED being edited flashes so you can tell which one and that it is in edit mode. The flash must not hide the colour (for example mostly on, briefly off).
+- **Colour sweep:** the pot's one dimension maps linearly onto a path through the RGB spectrum (a hue sweep at full saturation). Decided: a plain hue wheel (red, yellow, green, cyan, blue, magenta) at full saturation, with no white or off end.
+- **Brightness:** scales the colour. Use a gamma curve so the pot feels even to the eye, and keep in mind that 8-bit PWM loses colour accuracy at low brightness.
+- **Pot behaviour on state change (decided):** the value jumps to the pot position immediately, with no pickup logic. The pot always feels live.
+- Starts in state E (steady) after power-up or entering the program. Whether settings survive a power-off (EEPROM) is open.
+- No sound is required. A tiny tick on each state change is an option.
+
+### Program 2: Rhythm machine
+
+Two rhythm patterns play together, so layering them makes the interest.
+
+| State | Pot controls |
+|-------|--------------|
+| 1 | Pattern A |
+| 2 | Pattern B |
+| 3 | Volume of pattern A |
+| 4 | Volume of pattern B |
+
+A short press steps through the four states and wraps around.
+
+- **Patterns:** one pot dimension cannot edit steps individually, so each pattern is chosen from a bank of simple presets (for example 16-step patterns), ordered sparse to busy so the pot sweep feels like "more and more". Fixed tempo, no tempo control, for now.
+- **Voices:** the two patterns use clearly different sounds (for example low thump and high tick) so the overlay is audible.
+- **LEDs:** each pattern flashes its own colour on the LEDs on every hit, so the picture and the sound match. The pattern being edited is shown by an LED brightness hint (its LED is brighter or holds longer), and the volume states use a different flash shape (decided, details to tune on the box).
+- **Pot behaviour on state change:** jumps immediately, same as program 1.
+
+### Program 3: Synth
+
+The pot acts as an always-live keyboard.
+
+- **Scale (decided):** major pentatonic over 3 octaves, which makes 15 notes. Any sweep sounds good. Proposed start: C4 (C D E G A, repeated up to A6). The absolute range is to be tuned on the real speaker, since a small speaker may sound better higher up.
+- **Triggering (decided):** each time the pot crosses into a new scale step, a note plays and decays. Sweeping plays a run. Holding the pot still lets the sound fade to silence. The button is not needed to play, so the reserved long press does not clash.
+- **Step detection:** the pot range is split into 15 zones with hysteresis at each boundary, so noise on the ADC does not retrigger a note while the pot rests near an edge. The same note is not retriggered.
+- **Short press (decided):** switches to the next instrument, wrapping around, and plays that instrument's demo note so you hear what you got.
+- **Instruments (decided, four):**
+
+  | # | Instrument | Character | Voices used |
+  |---|------------|-----------|-------------|
+  | 1 | Beep | Clean square, short decay | 1 |
+  | 2 | Pluck | Fast attack, quick decay | 1 |
+  | 3 | Bell | Two detuned voices with a long decay | 2 |
+  | 4 | Pad | Slow attack, sustained, with vibrato | 1 |
+
+  Exact waveforms, envelopes and detune amounts are to be tuned by ear on the box.
+- **Polyphony:** there are two voices. Beep, Pluck and Pad are one voice, so a new note can overlap the tail of the previous one. A new note takes the older voice. Bell uses both voices, so it is effectively one note at a time.
+- **LEDs (decided):** both LEDs show the hue of the current note, mapped across the 15 notes around the hue wheel, and their brightness follows the note's envelope (loud = bright, fading out with the sound). At rest the LEDs are dark.
+- **Start state:** instrument 1 (Beep).
+- **Not used:** the button's long press (reserved), pot hold for anything else.
+
+### Program 4: Safe cracker
+
+The box hides a combination of **3 numbers**, each a position of the pot. Find them in order, like a real safe.
+
+- **Round:** number 1, then 2, then 3. After number 3 the safe opens with a fanfare, and a new random combination is drawn.
+- **Combination:** three random positions, kept apart by a minimum separation (starting idea: at least 15 % of the pot range between any two) so they are not trivially adjacent. The positions stay hidden until found.
+- **Seed (new):** the random numbers must not repeat on every power-up. Seed `randomSeed()` from the ADC noise combined with the timing of the first button press. This also removes the old "unseeded rand()" quirk for this program.
+- **Hint (decided: smooth everywhere):** the distance from the pot to the current target drives two cues across the whole pot range:
+  - **LED 1** runs along the hue wheel from cold blue (far) through cyan, green and yellow to hot red (near).
+  - **Ticks** from the audio engine's click voice speed up as the distance shrinks. Starting idea: about one tick per second far away and around twenty per second right at the target. To be tuned by ear.
+- **Inside the hit window:** a small zone around the target (starting idea: about 4 % of the pot range, to be tuned for a child) where the cue is at its maximum (full red, a steady fast tick).
+- **Short press = try the current position:**
+  - **Inside the window:** a right-sounding click or chime, and the next number becomes the target.
+  - **Outside the window (decided: soft 'nope', no penalty):** a short low buzz and a brief flash. Nothing is lost, so a child can mash the button.
+- **LED 2 = progress (decided):** dark at the start, then one visible step per found number (starting idea: dim, medium, full, or a colour per number). The exact look is to be tuned on the box.
+- **Opening the safe:** a rising fanfare of notes, and both LEDs run a short celebration sweep. Then a new combination is drawn and play continues.
+- **Long press:** reserved, enters program selection. The current combination is forgotten when leaving.
+
+### Program 5: Dice
+
+A die with 2 to 6 sides, shown as a roulette over the box's six colour channels.
+
+- **Channels as options (decided):** option 1 to 6 are the six colour channels in the order LED 1 R, LED 1 G, LED 1 B, LED 2 R, LED 2 G, LED 2 B. A die with N sides uses the first N channels.
+- **Choosing N (decided):** the pot selects N from 2 to 6 (five zones, with hysteresis at the borders so noise does not flip N). While idle, the first N channels glow dimly as a preview, and a tick plays on each change, so turning the pot visibly adds and removes lights.
+- **Short press = roll.**
+  1. The winner is drawn first, uniformly from the N options with the seeded random generator (the same seeding as Safe cracker, see program 4). A plain modulo is acceptable because its bias is negligible for N up to 6.
+  2. A single bright light hops from channel to channel over the N channels, with a tick on each hop. The hop interval starts short (starting idea: about 40 ms) and grows to about 400 ms, so the wheel slows down like a roulette ball. The number of hops is chosen so that the last hop lands exactly on the winner, and the whole roll lasts about 3 seconds.
+  3. The winner stays lit, and a jingle plays whose last note depends on the winner: a rising pentatonic step per option (decided), so the result can be told by ear as well.
+- **During a roll:** short presses are ignored until it finishes (decided). A long press still leaves the program, because it is reserved.
+- **After the roll (decided):** the winner stays lit until the next press. Turning the pot returns to the dim preview for the new N, and the next press rolls again.
+- **Voices:** ticks use the audio engine's click voice and the jingle uses a note voice.
+- **Start state:** the dim preview for the N under the pot's current position.
+
+### Program 6: Night light
+
+A calm bedside lamp. It is silent.
+
+- **Pot = brightness.** The lowest end of the pot is a very dim glow, not fully off, so the box can still be found in the dark. Apply a gamma curve so the pot feels even to the eye. At low brightness the 8-bit PWM loses colour accuracy, which matters for the pastel `MOONLIGHT` mix, so check the dimmest setting by eye on the box.
+- **Short press = toggle mood (decided):** moon, sun, moon, sun, ... Moon is `MOONLIGHT` (0x867E73), sun is `SUNLIGHT` (0xFFB54C), both from the original sketch.
+- **LEDs (decided):** both LEDs show the same colour, for the most light.
+- **Sound (decided):** none, not even on a mood change. The audio engine's output stays idle in this program, so there is no hiss or whine from the speaker.
+- **Fade-out (decided):** after 20 minutes without input, the brightness fades to off over about one minute. The 20 minutes are a constant in the code. Any short press or a real pot movement restores the light at the pot's brightness. Small ADC noise must not count as a pot movement, so use a movement threshold. Timing uses `unsigned long` milliseconds (20 minutes is 1,200,000 ms, which does not fit in the old 16-bit `int`).
+- **Start state:** moon, at the brightness of the pot's current position.
+- **Long press:** reserved, enters program selection.
+
+## Sound engine finding: volume and two voices
+
+Two requirements of the rhythm machine are a problem for `tone()`:
+
+- `tone()` produces a fixed-loudness square wave, so there is **no volume**.
+- `tone()` plays **one** tone at a time, so two overlaid patterns can't both sound.
+
+Decided: do not use `tone()`. After LED 1 blue leaves pin 9, Timer 3 is free, and its output OC3A is on pin 9 (checked on the PJRC C pin card: PC6 = OC3A). Run Timer 3 as a fast PWM "DAC" (8 bit) and compute the audio in a small timer interrupt:
+
+- two voices mixed in software, each with its own amplitude, which gives real volume control and layering;
+- noise and pitch sweeps for drum-like sounds, useful for the dice, safe cracker and synth too;
+- cost: custom code that has to be tuned on the real hardware, and a CPU load from the interrupt (probably fine at about 8 to 16 kHz sample rate, but not measured).
+
+This puts the **speaker on pin 9** (decided), not pin 7 or 8. The speaker needs a driver (series resistor and capacitor as a minimum, or a transistor), because it is fed a PWM signal. The exact circuit is not decided yet.
+
 ## Hardware used
 
 LED 1 blue moves from pin 9 to pin 15, which frees Timer 3 for `tone()`. Pot on pin 21 (`A0`). Speaker on a free digital pin. See [hardware.md](hardware.md).
@@ -47,9 +184,15 @@ These follow from the concept and from [firmware.md](firmware.md). They are prop
 6. **Program interface.** For example a `Program` struct with `enter()`, `update(now)` and `leave()` function pointers, and a table of six. Keep RAM small (2.5 KB total).
 7. **Existing behaviour.** Party mode currently uses the long press. That conflicts with the reserved long press, so party mode and the current shows must be dropped or turned into programs (open decision in the [roadmap](roadmap.md)).
 
+## Decisions
+
+- **Long press:** 2 s, with a cue (chirp and flash) confirming entry into selection mode.
+- **Old party mode and 10 s idle blinker:** dropped.
+- **Power-up:** the box starts in program 1 (Colour studio).
+
 ## Open questions
 
-- What does each of the six programs do?
-- Long-press threshold, and whether a sound or flash confirms entering selection mode.
-- Does the box start in a default program or in selection mode after power-up?
-- Is there an idle behaviour (the old 10 s attention blinker) in any program?
+- Program 2: the pattern bank and tempo.
+- Speaker type and drive circuit (the pin is 9).
+- Whether program settings persist across power-off.
+- Channel-to-program order stays: program 1 to 6 = LED 1 R, G, B, LED 2 R, G, B.

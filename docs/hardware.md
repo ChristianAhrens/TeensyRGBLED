@@ -35,7 +35,7 @@ Please measure or photograph these and fill them in.
 |--------|--------|
 | **Move LED 1 blue from pin 9 to pin 15** | Resolder one wire. Pin 15 is on Timer 1 and `tone()` uses Timer 3, so sound no longer disturbs the LEDs. Update `g_ledPin1B` in the sketch at the same time. |
 | **Add potentiometer** | Wiper to pin 21 (`A0`), outer legs to Vcc and GND. |
-| **Add speaker** | On a free digital pin, proposed 7 or 8, via a suitable series resistor or driver. |
+| **Add speaker** | On **pin 9** (OC3A, freed by moving LED 1 blue), driven by a custom Timer 3 PWM audio engine rather than `tone()`. Needs a series resistor/capacitor or transistor driver. See [design.md](design.md). |
 
 The battery supply is considered finished: it supplies fixed power and needs no further work.
 

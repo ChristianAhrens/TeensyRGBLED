@@ -9,7 +9,7 @@
 | Part | Pin | Reason |
 |------|-----|--------|
 | Potentiometer wiper | 21 (`A0`, PF0) | Free ADC pin on the port F side. Any of 16–21 would do. |
-| Speaker | 7 or 8 (PD2/PD3) | Free, no ADC or PWM function to waste. Any free digital pin works with `tone()`. |
+| Speaker | 9 (PC6, OC3A) | Freed by moving LED 1 blue away. Timer 3 audio engine, decided in [design.md](design.md). |
 | LED 1 blue (decided) | 15 (PB6, Timer 1) | The only free PWM pin, and `tone()` does not use Timer 1. |
 
 ### Wiring (to be confirmed by the owner)
@@ -31,9 +31,10 @@
 
 ### Open decisions for the owner
 
-- [ ] Define the six programs (see [design.md](design.md)).
-- [ ] What happens to the existing light shows and party mode (turn them into programs, or drop them)?
-- [ ] Exact speaker pin, speaker type and drive circuit.
+- [x] Define the six programs: all six are specified in [design.md](design.md). Values like timings and tick rates are still to be tuned on the box.
+- [x] Existing light shows, party mode and idle blinker: dropped. Details in [design.md](design.md).
+- [x] Speaker pin: 9 (Timer 3 audio engine instead of `tone()`).
+- [ ] Speaker type and drive circuit.
 - [ ] Space in the case, and where the pot knob and speaker can go.
 
 ### Work packages
