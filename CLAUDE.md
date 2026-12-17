@@ -1,11 +1,11 @@
 # TeensyRGBLED: guidance for AI agents
 
-Battery-powered light toy: Teensy 2.0 (ATmega32U4, 5 V, 16 MHz), 2 RGB LEDs, 1 pushbutton, in a metal case. Firmware is a single Arduino sketch. Planned extension: a potentiometer (ADC) and a speaker. See `docs/roadmap.md`.
+Battery-powered light toy: Teensy 2.0 (ATmega32U4, 5 V, 16 MHz), 2 RGB LEDs, 1 pushbutton, in a metal case. Firmware is a single Arduino sketch. Planned extension: a potentiometer (ADC) and a speaker, built around program-selection mode. See `docs/design.md` and `docs/roadmap.md`.
 
 ## Layout
 
 - `Teensy_RGB_LED/Teensy_RGB_LED.ino`: the whole firmware. **The folder name must equal the sketch name**, or the Arduino IDE refuses to open it.
-- `docs/`: `building.md`, `hardware.md`, `firmware.md` (including known quirks), `roadmap.md`.
+- `docs/`: `building.md`, `hardware.md`, `firmware.md` (including known quirks), `design.md` (program-selection concept), `roadmap.md`.
 - `.claude/agents/`, `.claude/skills/`: project agents and skills.
 
 ## Hardware facts (source of truth: `docs/hardware.md`)
@@ -13,7 +13,8 @@ Battery-powered light toy: Teensy 2.0 (ATmega32U4, 5 V, 16 MHz), 2 RGB LEDs, 1 p
 - LED 1 R/G/B = pins 4/5/9, LED 2 R/G/B = pins 10/12/14, all PWM via `analogWrite`.
 - Button = pin 6, `INPUT_PULLUP`, interrupt on CHANGE.
 - Used pins: 4, 5, 6, 9, 10, 12, 14. Do not reuse them.
-- `tone()` and `analogWrite()` share AVR timers. Check for a timer conflict before assigning any new pin.
+- Decided rewiring (not yet done in the box unless `docs/hardware.md` says so): LED 1 blue moves to pin 15, pot on pin 21, speaker on a free pin (7 or 8 proposed).
+- Verified pin map is in `docs/hardware.md`. Free ADC pins: 16-21. `tone()` uses Timer 3 on this chip, which also drives LED 1 blue on pin 9. The only free PWM pin is 15 (Timer 1).
 
 ## Rules
 

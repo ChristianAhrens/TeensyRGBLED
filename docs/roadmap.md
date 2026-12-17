@@ -1,26 +1,48 @@
 # Roadmap
 
-## Next: hardware extension
+## Next: hardware extension (potentiometer and speaker)
 
-Details about intent will follow from the owner. Questions to settle first:
+**Feasibility: yes.** See the verified pin map in [hardware.md](hardware.md). `tone()` uses Timer 3, which also drives LED 1 blue on pin 9. This is resolved by moving that LED channel to pin 15.
 
-### Potentiometer (analogue input)
+### Proposed pin choice
 
-- [ ] Confirm which ADC-capable pin of the Teensy 2.0 is free and reachable inside the case (candidates: pins 16–21, see [hardware.md](hardware.md)).
-- [ ] Wire a pot as a voltage divider: ends to 3.3/5 V and GND, wiper to the ADC pin. Keep ADC reference in mind (`analogReference`).
-- [ ] Decide what it controls: brightness, animation speed, hue, or volume.
-- [ ] Add smoothing/hysteresis so ADC noise doesn't flicker the LEDs.
+| Part | Pin | Reason |
+|------|-----|--------|
+| Potentiometer wiper | 21 (`A0`, PF0) | Free ADC pin on the port F side. Any of 16–21 would do. |
+| Speaker | 7 or 8 (PD2/PD3) | Free, no ADC or PWM function to waste. Any free digital pin works with `tone()`. |
+| LED 1 blue (decided) | 15 (PB6, Timer 1) | The only free PWM pin, and `tone()` does not use Timer 1. |
 
-### Speaker (sound)
+### Wiring (to be confirmed by the owner)
 
-- [ ] Choose a speaker pin without a timer conflict with the six LED PWM pins (see the timer note in [hardware.md](hardware.md)).
-- [ ] Decide on a driver: series resistor, transistor, or a small amplifier module.
-- [ ] Decide on sound design: simple `tone()` beeps tied to each light mode, or a melody player.
+- **Pot:** outer legs to Vcc and GND, wiper to pin 21. Use the same Vcc rail as the Teensy so the reading is ratiometric. A 10 kΩ linear pot is a good default (my suggestion, not a verified requirement).
+- **Speaker:** pin, series resistor, speaker, GND. Direct drive is fine for a tiny piezo or a small speaker if the resistor keeps the current within the pin limit. For anything louder, use a transistor or a small amplifier module. Check the pin current limit in the datasheet first.
 
-### Firmware prerequisites
+### Firmware impact
 
-- [ ] Make animations non-blocking (see [firmware.md](firmware.md)), so the ADC and speaker can run alongside the shows.
-- [ ] Fix the `int`/`millis()` quirks.
+- All animations use blocking `delay()`. A sound that plays while an animation runs, and a pot that is read during one, both need non-blocking animations. `tone()` itself is interrupt-driven and returns immediately, so simple beeps can start before an animation. Sound shaped to follow the animation, and a pot that changes brightness live, need the rewrite.
+- Read the pot in `loop()` with some smoothing (for example a running average) and a small dead band so ADC noise doesn't flicker the LEDs.
+- Fix the `int`/`millis()` quirks while touching the timing code.
+
+### Decisions made
+
+- [x] **LED 1 blue conflict:** option 1. Resolder LED 1 blue from pin 9 to pin 15.
+- [x] **Battery:** finished, fixed supply, no work needed.
+- [x] **Pot and sound:** pot, LEDs, speaker and button are used per program. The concept is in [design.md](design.md). The six programs themselves are still to be defined.
+
+### Open decisions for the owner
+
+- [ ] Define the six programs (see [design.md](design.md)).
+- [ ] What happens to the existing light shows and party mode (turn them into programs, or drop them)?
+- [ ] Exact speaker pin, speaker type and drive circuit.
+- [ ] Space in the case, and where the pot knob and speaker can go.
+
+### Work packages
+
+- [ ] Hardware: resolder LED 1 blue to pin 15, add the pot and the speaker.
+- [ ] Non-blocking core: scheduler, debounced button with short/long press detection, smoothed pot reading, non-blocking sound player.
+- [ ] Program-selection mode with LED channel flash plus a distinct sound per program.
+- [ ] The six programs, once defined.
+- [ ] Update `docs/hardware.md` and `CLAUDE.md` pin lists, README usage, and add a manual test checklist.
 
 ## Later
 
