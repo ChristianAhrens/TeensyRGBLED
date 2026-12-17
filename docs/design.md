@@ -46,6 +46,48 @@ Candidates for slots 1 and 2: Simon memory game, metronome/heartbeat, reaction g
 
 The old light shows (RGB, YMC, sweeps, random, moon/sun) are no longer a program. Their colour sweep code can be reused inside the new programs.
 
+## Selection mode (draft)
+
+### Entering
+
+- **Trigger:** the button is held for 2 s in any program. The cue plays the moment the 2 s threshold is reached, while the button is still held: a short rising chirp, and a quick sweep of light through the six channels like a menu opening (about 300 ms).
+- **The release is swallowed:** letting go of the button after that hold does not count as a press anywhere.
+- **The running program is paused**, not left. Its state stays intact.
+
+### While selecting
+
+- **Zones:** the pot range is split into six equal zones, one per program, in the channel order of the table above. Each border has hysteresis (starting idea: a band of about 16 of the 1024 ADC counts) so noise does not flip the selection.
+- **Start (decided):** the zone under the pot is highlighted immediately, with no extra step.
+- **Highlight:** only the channel of the highlighted program lights. It pulses softly at about 2 Hz (decided). All other channels are dark.
+- **Sound (decided):** entering a zone stops the previous sound and starts that program's selection sound. It repeats every ~2 s while the pot rests on the zone, and the pulse keeps in time with it.
+- **Timeout (decided):** after 30 s without a button press or a real pot movement, the box returns to the program it came from, state intact, with a short cue.
+
+### Selecting
+
+- **Select on press-down (decided in this draft):** a short or a long press both select the highlighted program the moment the button goes down, so the distinction does not matter. The following release is swallowed, so it is not counted as the new program's first press.
+- **Confirmation:** the selected channel lights fully with a short blip, about 150 ms, then the program starts.
+- **A different program** starts clean from its own start state.
+- **The same program as the running one** resumes where it was. This doubles as a way to cancel.
+
+### Selection sounds (proposal)
+
+Six clearly different sounds, each about half a second to a second long, themed after its program. Pitches and timings are tuned by ear on the real speaker.
+
+| # | Program | Sound |
+|---|---------|-------|
+| 1 | Colour studio | Gentle rising two-note "bloop" (up a third), warm |
+| 2 | Rhythm machine | Short beat: a low thump and two ticks ("boom, ta-ta") |
+| 3 | Synth | Quick four-note pentatonic arpeggio, going up |
+| 4 | Safe cracker | A few accelerating ticks ending in a soft chime |
+| 5 | Dice | A rattle of short noise clicks, ending in a low drop |
+| 6 | Night light | One soft, low, long note with a slow decay, quiet |
+
+### Implementation notes
+
+- The long-press detector runs in the main loop of every program. No program may block, or the 2 s threshold would be late.
+- Programs expose pause and resume hooks, as well as start. Programs with timers (Night light's 20 minutes) freeze their clocks during a pause.
+- Power-up starts program 1 directly, with no start-up animation and no selection step (decided).
+
 ## Program specs (draft)
 
 ### Program 1: Colour studio
@@ -64,7 +106,7 @@ The pot paints the two LEDs. A short press steps through five states, then wraps
 - **Colour sweep:** the pot's one dimension maps linearly onto a path through the RGB spectrum (a hue sweep at full saturation). Decided: a plain hue wheel (red, yellow, green, cyan, blue, magenta) at full saturation, with no white or off end.
 - **Brightness:** scales the colour. Use a gamma curve so the pot feels even to the eye, and keep in mind that 8-bit PWM loses colour accuracy at low brightness.
 - **Pot behaviour on state change (decided):** the value jumps to the pot position immediately, with no pickup logic. The pot always feels live.
-- Starts in state E (steady) after power-up or entering the program. Whether settings survive a power-off (EEPROM) is open.
+- Starts in state E (steady) after power-up or entering the program. Settings are **not** saved, so every power-up begins from the same default colours (decided, see the global decisions).
 - No sound is required. A tiny tick on each state change is an option.
 
 ### Program 2: Rhythm machine
@@ -189,10 +231,12 @@ These follow from the concept and from [firmware.md](firmware.md). They are prop
 - **Long press:** 2 s, with a cue (chirp and flash) confirming entry into selection mode.
 - **Old party mode and 10 s idle blinker:** dropped.
 - **Power-up:** the box starts in program 1 (Colour studio).
+- **No start-up animation** (the old R, G, B, Y, M, C fade is dropped).
+- **No settings persistence:** nothing is stored in EEPROM, so every power-up starts from defaults. This keeps the firmware simpler and avoids EEPROM wear.
 
 ## Open questions
 
 - Program 2: the pattern bank and tempo.
+- Program 1: the default colours and brightness at power-up (nothing is saved now).
 - Speaker type and drive circuit (the pin is 9).
-- Whether program settings persist across power-off.
-- Channel-to-program order stays: program 1 to 6 = LED 1 R, G, B, LED 2 R, G, B.
+- Selection sounds: the actual notes and timings, to be tuned by ear.
