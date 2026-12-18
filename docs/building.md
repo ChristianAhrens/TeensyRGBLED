@@ -15,7 +15,17 @@ The pure logic (button, pot, colours, the mode manager) has tests that run on th
 make -C test
 ```
 
-This does **not** compile the Arduino-specific code (`Hal_arduino.cpp`, the sketch file), so a green test run does not prove that the sketch builds in the Arduino IDE.
+To hear the sounds on the computer, without a board or speaker:
+
+```
+make -C tools sounds           # tools/build/sounds/*.wav, plus all.wav
+make -C tools sounds-speaker   # the same with a rough imitation of a tiny speaker (no bass)
+afplay tools/build/sounds/all.wav
+```
+
+The sounds are untuned starting values, and the preview does not model the real speaker.
+
+The tests do **not** compile the Arduino-specific code (`Hal_arduino.cpp`, the sketch file), so a green test run does not prove that the sketch builds in the Arduino IDE.
 
 ## Arduino IDE
 

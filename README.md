@@ -35,7 +35,7 @@ There is a single line of development, `master`, and it is a construction site. 
 | Firmware architecture | **Planned** in [docs/architecture.md](docs/architecture.md). |
 | Firmware skeleton | **Written and unit-tested on the host** (button, knob, LEDs, mode manager, selection mode, six placeholder programs). Not yet compiled for the Teensy in the Arduino IDE, and not yet run on the box. |
 | The six real programs | **Not started.** Planned order: Night light, Colour studio, Dice, Safe cracker, Synth, Rhythm machine. |
-| Sound engine | **Not started.** Planned as a custom Timer 3 audio engine on pin 9, see [docs/architecture.md](docs/architecture.md). |
+| Sound engine | **Core written and unit-tested on the host** (voices, sound player, power state, six selection sounds as untuned starting values). You can already listen to the sounds on a computer, see [docs/building.md](docs/building.md). The timer and interrupt code for pin 9 is **not written yet**, and nothing has been heard on the real speaker. |
 | Hardware changes | **Not done yet.** Move LED 1 blue to pin 15, add the potentiometer and the speaker, see below. |
 
 What the box does **today** is limited to the skeleton: program 1 runs on power-up, each placeholder program dimly lights its own colour channel, a short press toggles dim and bright, and the long press opens the selection mode with its pulsing menu. There is no sound and none of the real programs yet.
@@ -99,6 +99,7 @@ Teensy_RGB_LED/          Arduino sketch (folder name must match the .ino name)
   Leds, Program(s)
   Hal*, pins.h, Config.h Hardware access, pins and tunable constants
 test/                    Host-side tests of the logic (make -C test)
+tools/                   Host tools: renders the sounds to WAV files (make -C tools sounds)
 docs/                    Design, architecture, hardware, roadmap, building
 .claude/                 Claude Code agents and skills
 CLAUDE.md                Project context for AI coding agents

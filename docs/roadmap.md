@@ -44,8 +44,9 @@
 - [ ] Non-blocking core: scheduler, debounced button with short/long press detection, smoothed pot reading, non-blocking sound player.
   The plan is in [architecture.md](architecture.md). Implementation order: Night light, Colour studio, Dice, Safe cracker, Synth, Rhythm machine.
 - [ ] Sound engine on Timer 3: two voices, volume, noise and sweeps. Design in [audio-engine.md](audio-engine.md).
-  - [ ] `AudioCore` and `AudioPower` with host tests, and the thin AVR glue.
-  - [ ] Host WAV renderer for auditioning sounds on the Mac.
+  - [x] `AudioCore`, `AudioPower` and the `Audio` facade with host tests.
+  - [ ] The thin AVR glue (`Audio_avr.cpp`: Timer 3 setup, interrupt, pin 9). Cannot be compiled on the development machine.
+  - [x] Host WAV renderer for auditioning sounds on the Mac (`make -C tools sounds`).
   - [ ] Audio bring-up sketch and breadboard checklist (current draw, pops, resistor and capacitor values).
 - [ ] Program-selection mode with LED channel flash plus a distinct sound per program (the LED part exists in the skeleton).
 - [ ] The six programs, once defined.

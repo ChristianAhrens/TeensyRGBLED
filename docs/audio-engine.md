@@ -1,6 +1,6 @@
 # Sound engine (design)
 
-Status: **design, nothing implemented.** It details the "Audio engine (Timer 3)" section of [architecture.md](architecture.md). Facts read in a datasheet or in the Teensy core source are marked *(verified)*. Everything about CPU load, battery current, pops and loudness is an **estimate until measured on the box**.
+Status: **the pure logic is implemented and host-tested** (`AudioCore`, `AudioPower`, the `Audio` facade, `Sounds`, the WAV renderer). **Not yet written:** the AVR glue (`Audio_avr.cpp`: timer registers, the interrupt, pin 9) and the bring-up sketch, since neither can be compiled or checked on this machine. It details the "Audio engine (Timer 3)" section of [architecture.md](architecture.md). Facts read in a datasheet or in the Teensy core source are marked *(verified)*. Everything about CPU load, battery current, pops and loudness is an **estimate until measured on the box**.
 
 ## What the programs need
 
@@ -103,7 +103,8 @@ API sketch: `Audio::prepare()`, `Audio::play(voice, steps, count)`, `Audio::stop
 | `AudioCore.h/.cpp` | Voices, waveform rendering (`renderSample()`), the player (`tick(now)`), sound data types | Yes |
 | `AudioPower.h/.cpp` | The `OFF/PREPARING/ON/LINGER` state machine | Yes |
 | `Audio_avr.cpp` | Timer 3 and pin setup, the interrupt handler that calls `renderSample()`, applying the power state, `noInterrupts()` | No, keep it very small |
-| `Sounds.h/.cpp` | The sound definitions (selection sounds, kick, tick, notes) in flash | Data |
+| `Audio.h/.cpp` | Facade: `play`, `stop`, `prepare`, `update`. Defers a sound until the soft start is done, and combines `AudioCore` with `AudioPower` | Yes |
+| `Sounds.h/.cpp` | The sound definitions (six selection sounds, entry chirp, confirm, tick, kick) in flash, **untuned starting values** | Data |
 
 The interrupt handler itself only counts overflows, calls `AudioCore::renderSample()` on every second one, and writes `OCR3A`.
 
@@ -118,7 +119,7 @@ The interrupt handler itself only counts overflows, calls `AudioCore::renderSamp
 ## Host tools and tests
 
 - **Unit tests** (`make -C test`): frequency accuracy of each waveform (count zero crossings at 15.625 kHz), the output range for two voices at full volume (never outside 0 to 510), step timing and slides, end of a sound leaving silence, the volume gain, and the whole `AudioPower` state machine including the soft-start timing.
-- **WAV renderer (decided):** a small host program that renders sounds with the same `AudioCore` code into a 16-bit WAV file at 15.625 kHz, so they can be auditioned on the Mac (for example with `afplay`). Optionally it applies a **rough small-speaker imitation**, a high-pass filter around a few hundred Hz, because a 0.7 inch speaker loses the bass. It does **not** model the carrier, the resistor and capacitor, or the actual speaker's response, so it is a design aid, not a replacement for listening on the real speaker.
+- **WAV renderer (decided, done):** `make -C tools sounds` (or `sounds-speaker` for the small-speaker preview), then for example `afplay tools/build/sounds/all.wav`. It is a small host program that renders sounds with the same `AudioCore` code into a 16-bit WAV file at 15.625 kHz, so they can be auditioned on the Mac (for example with `afplay`). Optionally it applies a **rough small-speaker imitation**, a high-pass filter around a few hundred Hz, because a 0.7 inch speaker loses the bass. It does **not** model the carrier, the resistor and capacitor, or the actual speaker's response, so it is a design aid, not a replacement for listening on the real speaker.
 
 ## Bring-up on a breadboard (before any soldering)
 

@@ -1,0 +1,369 @@
+#include <stdlib.h>
+#include "Audio.h"
+#include "Sounds.h"
+#include "test_helpers.h"
+
+// Renders 'samples' samples with the control-rate tick called every millisecond
+// of simulated time, like the real timer interrupt plus main loop would.
+struct Render {
+  int minMix, maxMix;
+  long sum;
+  int crossings;       // negative to non-negative transitions
+  int nonZero;
+};
+
+static Render renderFor(AudioCore &c, unsigned long start, long samples)
+{
+  Render r = { 1000, -1000, 0, 0, 0 };
+  int prev = 0;
+  unsigned long lastMs = start;
+  for (long n = 0; n < samples; n++) {
+    unsigned long ms = start + (unsigned long)(n * 1000L / kAudioSampleRate);
+    if (ms != lastMs) { c.tick(ms); lastMs = ms; }
+    int m = c.renderSample();
+    if (m < r.minMix) r.minMix = m;
+    if (m > r.maxMix) r.maxMix = m;
+    r.sum += m;
+    if (m != 0) r.nonZero++;
+    if (prev < 0 && m >= 0) r.crossings++;
+    prev = m;
+  }
+  return r;
+}
+
+static const SoundStep kSq440[] = { { 440, 440, 5000, 255, 255, WAVE_SQUARE } };
+static const SoundStep kTri440[] = { { 440, 440, 5000, 255, 255, WAVE_TRIANGLE } };
+static const SoundStep kPulse440[] = { { 440, 440, 5000, 255, 255, WAVE_PULSE } };
+static const SoundStep kSq1000[] = { { 1000, 1000, 5000, 255, 255, WAVE_SQUARE } };
+static const SoundStep kSq3000[] = { { 3000, 3000, 5000, 255, 255, WAVE_SQUARE } };
+static const SoundStep kNoise[] = { { 3000, 3000, 5000, 255, 255, WAVE_NOISE } };
+static const SoundStep kSq880[] = { { 880, 880, 5000, 255, 255, WAVE_SQUARE } };
+
+static const SoundStep kThree[] = {
+  { 440, 440, 100, 255, 255, WAVE_SQUARE },
+  { 0, 0, 50, 255, 255, WAVE_SQUARE },
+  { 880, 880, 100, 255, 255, WAVE_SQUARE },
+};
+static const SoundStep kSlide[] = { { 440, 880, 1000, 200, 200, WAVE_SQUARE } };
+static const SoundStep kRamp[] = { { 440, 440, 1000, 200, 0, WAVE_SQUARE } };
+static const SoundStep kFlat200[] = { { 440, 440, 1000, 200, 200, WAVE_SQUARE } };
+static const SoundStep k33x3[] = {
+  { 440, 440, 33, 255, 255, WAVE_SQUARE },
+  { 440, 440, 33, 255, 255, WAVE_SQUARE },
+  { 440, 440, 33, 255, 255, WAVE_SQUARE },
+};
+static const SoundStep kShort[] = { { 440, 440, 20, 255, 255, WAVE_SQUARE } };
+
+static void test_core()
+{
+  // Frequency accuracy over one second (15625 samples).
+  {
+    AudioCore c; c.play(0, kSq440, 1, 0);
+    Render r = renderFor(c, 0, 15625);
+    CHECK(abs(r.crossings - 440) <= 2);
+  }
+  {
+    AudioCore c; c.play(0, kTri440, 1, 0);
+    Render r = renderFor(c, 0, 15625);
+    CHECK(abs(r.crossings - 440) <= 2);
+    CHECK(r.maxMix - r.minMix > 200);           // full swing
+  }
+  {
+    AudioCore c; c.play(0, kPulse440, 1, 0);
+    Render r = renderFor(c, 0, 15625);
+    CHECK(abs(r.crossings - 440) <= 2);
+  }
+  {
+    AudioCore c; c.play(0, kSq1000, 1, 0);
+    CHECK(abs(renderFor(c, 0, 15625).crossings - 1000) <= 3);
+  }
+  {
+    AudioCore c; c.play(0, kSq3000, 1, 0);
+    CHECK(abs(renderFor(c, 0, 15625).crossings - 3000) <= 8);
+  }
+  // Duty cycle: the square wave is high half of the time, the pulse a quarter.
+  {
+    AudioCore c; c.play(0, kSq440, 1, 0);
+    long high = 0;
+    for (int i = 0; i < 15625; i++) if (c.renderSample() > 0) high++;
+    CHECK(abs((int)(high * 100 / 15625) - 50) <= 2);
+    AudioCore d; d.play(0, kPulse440, 1, 0);
+    high = 0;
+    for (int i = 0; i < 15625; i++) if (d.renderSample() > 0) high++;
+    CHECK(abs((int)(high * 100 / 15625) - 25) <= 2);
+  }
+  // Noise: both signs, roughly zero mean.
+  {
+    AudioCore c; c.play(0, kNoise, 1, 0);
+    Render r = renderFor(c, 0, 15625);
+    CHECK(r.minMix < -50 && r.maxMix > 50);
+    CHECK(abs((int)(r.sum / 15625)) < 20);
+  }
+  // Output range: two voices at full volume never leave the 9-bit duty range.
+  {
+    const SoundStep *waves[4] = { kSq440, kTri440, kPulse440, kNoise };
+    for (int a = 0; a < 4; a++) {
+      for (int b = 0; b < 4; b++) {
+        AudioCore c; c.play(0, waves[a], 1, 0); c.play(1, waves[b], 1, 0);
+        Render r = renderFor(c, 0, 15625);
+        CHECK(256 + r.minMix >= 0);
+        CHECK(256 + r.maxMix <= 511);
+      }
+    }
+  }
+  // Step timing: 100 ms, 50 ms rest, 100 ms. Ends exactly at 250 ms after the start.
+  {
+    AudioCore c; c.play(0, kThree, 3, 1000);
+    bool endedLate = false;
+    for (unsigned long t = 1000; t < 1250; t++) { c.tick(t); if (!c.busy(0)) endedLate = true; }
+    CHECK(!endedLate);                           // busy through 1249
+    CHECK_EQ(c.inc(0), AudioCore::freqToInc(880)); // 1249 is in the third step
+    c.tick(1250);
+    CHECK(!c.busy(0));
+    CHECK_EQ(c.amp(0), 0);
+  }
+  {
+    AudioCore c; c.play(0, kThree, 3, 1000);
+    c.tick(1050); CHECK_EQ(c.inc(0), AudioCore::freqToInc(440));
+    c.tick(1120); CHECK_EQ(c.amp(0), 0);         // in the rest
+    c.tick(1160); CHECK_EQ(c.inc(0), AudioCore::freqToInc(880));
+    CHECK(c.amp(0) > 0);
+  }
+  // Frequency slide and volume ramp are linear.
+  {
+    AudioCore c; c.play(0, kSlide, 1, 0);
+    c.tick(500);
+    int mid = (AudioCore::freqToInc(440) + AudioCore::freqToInc(880)) / 2;
+    CHECK(abs((int)c.inc(0) - mid) <= 2);
+  }
+  {
+    AudioCore c; c.play(0, kRamp, 1, 0);
+    CHECK_EQ(c.amp(0), 200);
+    c.tick(500); CHECK(abs((int)c.amp(0) - 100) <= 2);
+    c.tick(999); CHECK(c.amp(0) <= 2);
+  }
+  // Gain scales the amplitude.
+  {
+    AudioCore c; c.setGain(0, 128); c.play(0, kFlat200, 1, 0);
+    CHECK(abs((int)c.amp(0) - 100) <= 1);
+    c.setGain(0, 0); c.tick(10); CHECK_EQ(c.amp(0), 0);
+    c.setGain(0, 255); c.tick(20); CHECK_EQ(c.amp(0), 200);
+  }
+  // After the end the voice is silent, and the render output is exactly 0.
+  {
+    AudioCore c; c.play(0, kShort, 1, 0);
+    c.tick(25);
+    CHECK(!c.busy(0));
+    bool allZero = true;
+    for (int i = 0; i < 200; i++) if (c.renderSample() != 0) allZero = false;
+    CHECK(allZero);
+  }
+  // No drift: three 33 ms steps end at exactly 99 ms, even with a coarse tick.
+  {
+    AudioCore c; c.play(0, k33x3, 3, 0);
+    for (unsigned long t = 0; t <= 98; t++) { c.tick(t); CHECK(c.busy(0)); }
+    c.tick(99); CHECK(!c.busy(0));
+  }
+  {
+    AudioCore c; c.play(0, k33x3, 3, 0);
+    for (unsigned long t = 0; t <= 98; t += 7) c.tick(t);
+    CHECK(c.busy(0));
+    c.tick(105); CHECK(!c.busy(0));
+  }
+  {
+    AudioCore c; c.play(0, k33x3, 3, 0);          // a stalled loop that wakes up much later
+    c.tick(5000);
+    CHECK(!c.busy(0));
+  }
+  // Rests are silent whatever the volume fields say.
+  {
+    static const SoundStep rest[] = { { 0, 0, 100, 255, 255, WAVE_SQUARE } };
+    AudioCore c; c.play(0, rest, 1, 0);
+    CHECK_EQ(c.amp(0), 0);
+  }
+  // Misuse is harmless.
+  {
+    AudioCore c;
+    c.play(0, 0, 3, 0); CHECK(!c.busy(0));
+    c.play(0, kSq440, 0, 0); CHECK(!c.busy(0));
+    c.play(7, kSq440, 1, 0); CHECK(!c.busy(7));
+    c.play(0, kSq440, 1, 0); c.stop(0); CHECK(!c.busy(0)); CHECK_EQ(c.amp(0), 0);
+  }
+  // Two voices are independent and add up.
+  {
+    AudioCore c; c.play(0, kSq440, 1, 0); c.play(1, kSq880, 1, 0);
+    CHECK(c.busy(0) && c.busy(1));
+    CHECK_EQ(c.inc(0), AudioCore::freqToInc(440));
+    CHECK_EQ(c.inc(1), AudioCore::freqToInc(880));
+    c.stop(0);
+    CHECK(!c.busy(0) && c.busy(1));
+  }
+  // The frequency is clamped to the maximum.
+  CHECK_EQ(AudioCore::freqToInc(60000), AudioCore::freqToInc(kAudioMaxFreq));
+  CHECK(AudioCore::freqToInc(kAudioMaxFreq) < 65536 / 2);
+}
+
+static void test_sounds()
+{
+  // Every defined sound plays through, ends on time, stays in range and is audible.
+  for (uint8_t i = 0; i < kAllSoundsCount; i++) {
+    const SoundRef &s = *kAllSounds[i];
+    unsigned long total = 0;
+    for (uint8_t k = 0; k < s.count; k++) total += s.steps[k].durationMs;
+    CHECK(total > 0 && total < 1500);
+    // The steps must not need a voice limit beyond the tiny speaker's range.
+    for (uint8_t k = 0; k < s.count; k++) {
+      CHECK(s.steps[k].freqStart <= kAudioMaxFreq && s.steps[k].freqEnd <= kAudioMaxFreq);
+    }
+    AudioCore c; c.play(0, s.steps, s.count, 0);
+    Render r = renderFor(c, 0, (long)(total + 20) * kAudioSampleRate / 1000);
+    CHECK(!c.busy(0));
+    CHECK(r.nonZero > 0);
+    CHECK(256 + r.minMix >= 0 && 256 + r.maxMix <= 511);
+  }
+}
+
+static void test_power()
+{
+  // Power-up: the first request needs a soft start, the output is not ready at once.
+  {
+    AudioPower p;
+    AudioPower::Out o = p.update(0, false);
+    CHECK(!o.carrier);
+    p.request(100, 0);
+    CHECK(!p.ready());
+    o = p.update(100, true);
+    CHECK(o.carrier && !o.sampleMode && o.duty == 0);     // discharging
+    o = p.update(100 + kAudioDischargeMs - 1, true);
+    CHECK(o.carrier && !o.sampleMode && o.duty == 0);
+    uint16_t last = 0;
+    bool monotone = true;
+    for (unsigned long t = kAudioDischargeMs; t < kAudioDischargeMs + kAudioRampMs; t++) {
+      o = p.update(100 + t, true);
+      if (o.sampleMode || o.duty < last) monotone = false;
+      last = o.duty;
+    }
+    CHECK(monotone);
+    CHECK(last > 200 && last <= 256);                     // nearly at 50 %
+    o = p.update(100 + kAudioDischargeMs + kAudioRampMs, true);
+    CHECK(o.carrier && o.sampleMode);
+    CHECK(p.ready());
+  }
+  // After the sound ends the output lingers, then switches off.
+  {
+    AudioPower p;
+    p.request(0, 0);
+    unsigned long t = 0;
+    for (; t < 200; t++) p.update(t, true);               // soft start, then running
+    CHECK(p.ready());
+    // The last active pass was at t = 199, so the linger time counts from there.
+    AudioPower::Out o = p.update(200, false);
+    CHECK(o.carrier);                                      // lingering
+    o = p.update(199 + kAudioLingerMs - 1, false);
+    CHECK(o.carrier);
+    o = p.update(199 + kAudioLingerMs, false);
+    CHECK(!o.carrier);
+  }
+  // A new request after a short pause starts at once, with no soft start.
+  {
+    AudioPower p;
+    p.request(0, 0);
+    for (unsigned long t = 0; t < 200; t++) p.update(t, true);
+    for (unsigned long t = 200; t < 400; t++) p.update(t, false);   // off now
+    CHECK(!p.update(400, false).carrier);
+    p.request(1000, 0);
+    CHECK(p.ready());
+    AudioPower::Out o = p.update(1000, true);
+    CHECK(o.carrier && o.sampleMode);
+  }
+  // After a long pause the soft start is back.
+  {
+    AudioPower p;
+    p.request(0, 0);
+    for (unsigned long t = 0; t < 200; t++) p.update(t, true);
+    for (unsigned long t = 200; t < 400; t++) p.update(t, false);
+    p.request(400 + kAudioLongPauseMs, 0);
+    CHECK(!p.ready());
+  }
+  // prepare() keeps the output on for the hold time even without a sound.
+  {
+    AudioPower p;
+    p.request(0, kAudioPrepareHoldMs);
+    bool onThroughHold = true;
+    for (unsigned long t = 0; t < kAudioPrepareHoldMs; t++) {
+      if (!p.update(t, false).carrier) onThroughHold = false;
+    }
+    CHECK(onThroughHold);
+    CHECK(p.update(kAudioPrepareHoldMs + kAudioLingerMs + 10, false).carrier == false);
+  }
+  // A longer hold is not shortened by a later short request.
+  {
+    AudioPower p;
+    p.request(0, 3000);
+    for (unsigned long t = 0; t < 1000; t++) p.update(t, false);
+    p.request(1000, 0);                                    // a shorter request must not cut the hold
+    for (unsigned long t = 1000; t < 2900; t++) p.update(t, false);
+    CHECK(p.update(2900, false).carrier);
+    CHECK(!p.update(3000 + kAudioLingerMs + 10, false).carrier);
+  }
+}
+
+static void test_audio_facade()
+{
+  // Playing on a cold output is deferred until the soft start is done, then starts.
+  {
+    Audio a;
+    a.play(0, kSq440, 1, 0);
+    CHECK(a.busy(0));                                      // pending
+    CHECK(!a.core().busy(0));
+    unsigned long t = 0;
+    for (; t < 50; t++) a.update(t);
+    CHECK(!a.core().busy(0));                              // still starting up
+    for (; t < kAudioDischargeMs + kAudioRampMs + 10; t++) a.update(t);
+    CHECK(a.core().busy(0));
+    CHECK(a.core().amp(0) > 0);
+  }
+  // On a warm output the sound starts immediately.
+  {
+    Audio a;
+    a.prepare(0);
+    for (unsigned long t = 0; t < 200; t++) a.update(t);
+    a.play(0, kSq440, 1, 200);
+    CHECK(a.core().busy(0));
+  }
+  // stop() cancels a pending sound.
+  {
+    Audio a;
+    a.play(0, kSq440, 1, 0);
+    a.stop(0);
+    CHECK(!a.busy(0));
+    for (unsigned long t = 0; t < 300; t++) a.update(t);
+    CHECK(!a.core().busy(0));
+  }
+  // The output goes off again after a short sound has finished.
+  {
+    Audio a;
+    a.play(0, kShort, 1, 0);
+    AudioPower::Out o = a.update(0);
+    unsigned long t = 0;
+    for (; t < 1000; t++) o = a.update(t);
+    CHECK(!o.carrier);
+    CHECK(!a.busy(0));
+  }
+  // prepare() before the sound means no wait for the sound.
+  {
+    Audio a;
+    a.prepare(0);
+    for (unsigned long t = 0; t < 500; t++) a.update(t);
+    a.play(1, kSq880, 1, 500);
+    CHECK(a.core().busy(1));
+  }
+}
+
+void test_audio()
+{
+  test_core();
+  test_sounds();
+  test_power();
+  test_audio_facade();
+}

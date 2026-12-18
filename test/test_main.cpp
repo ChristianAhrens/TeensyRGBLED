@@ -10,6 +10,7 @@ int main()
   test_pot();
   test_color();
   test_app();
+  test_audio();
   printf("%d checks, %d failures\n", g_checks, g_failures);
   return g_failures == 0 ? 0 : 1;
 }
