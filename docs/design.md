@@ -169,6 +169,13 @@ The box hides a combination of **3 numbers**, each a position of the pot. Find t
 - **LED 2 = progress (decided):** dark at the start, then one visible step per found number (starting idea: dim, medium, full, or a colour per number). The exact look is to be tuned on the box.
 - **Opening the safe:** a rising fanfare of notes, and both LEDs run a short celebration sweep. Then a new combination is drawn and play continues.
 - **Long press:** reserved, enters program selection. The current combination is forgotten when leaving.
+- **Implementation notes:** `SafeCracker.cpp`, all values untuned starting points in `Config.h`.
+  - **Combination:** three positions drawn from 30 to 993 of the pot's 0 to 1023 counts, at least 154 counts (15 %) apart, by redrawing until the rule holds. The hit window is 20 counts either side (about 4 % in total). The hint uses the smoothed pot value.
+  - **Hint:** LED 1 hue is linear in the distance beyond the window, from red (inside) to blue (512 counts or more away), through yellow, green and cyan, at one fixed brightness. Ticks (voice 0) come every 50 ms inside the window and every 1000 ms from 512 counts away, linear in between, and the interval follows the pot at once.
+  - **Wrong try:** a low buzz (voice 1) and LED 1 flashing white for 150 ms. Nothing is lost, and the hint continues.
+  - **Found:** a two-note chime (voice 1), and LED 2 (gold) steps up in three levels, 50, 130 and 255 of 255. Only the current number counts, so the previous position no longer opens.
+  - **Opening:** a four-note fanfare, and for 1.2 s both LEDs run three turns round the hue wheel, half a turn apart. Ticks and presses wait. Then a new combination is drawn and LED 2 goes dark.
+  - **Selection mode:** timers stand still, and choosing the same program keeps the combination and progress. Choosing another program and coming back draws a new combination.
 
 ### Program 5: Dice
 

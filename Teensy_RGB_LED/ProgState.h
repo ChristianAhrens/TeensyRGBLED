@@ -35,7 +35,17 @@ struct DiceState {
   unsigned long pausedAt;    // when the selection mode opened
 };
 
+struct SafeState {
+  uint16_t target[3];        // the combination, pot counts
+  uint8_t found;             // numbers found so far, 0..3 (3 = the safe is opening)
+  unsigned long lastTick;    // when the last hint tick played
+  unsigned long flashStart;  // start of the 'nope' flash, 0 = none
+  unsigned long celebStart;  // start of the opening celebration
+  unsigned long pausedAt;    // when the selection mode opened
+};
+
 union ProgState {
+  SafeState safe;
   DiceState dice;
   StudioState studio;
   StubState stub;

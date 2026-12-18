@@ -21,6 +21,11 @@ extern const SoundRef kSelectionSounds[6];
 // that rises with the option (C5 D5 E5 G5 A5 C6).
 extern const SoundRef kDiceJingles[6];
 
+// Safe cracker.
+extern const SoundRef kSoundSafeFound;    // a number was found: a right-sounding chime
+extern const SoundRef kSoundSafeNope;     // wrong position: a soft low buzz
+extern const SoundRef kSoundSafeFanfare;  // the safe opens
+
 // Other sounds.
 extern const SoundRef kSoundEntryChirp;   // the 2 s hold is reached
 extern const SoundRef kSoundConfirm;      // a program is selected

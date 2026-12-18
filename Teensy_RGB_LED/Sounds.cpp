@@ -61,6 +61,21 @@ static const SoundStep kKick[] PROGMEM = {
   { 600, 250, 90, 255, 0, WAVE_TRIANGLE },
 };
 
+static const SoundStep kSafeFound[] PROGMEM = {
+  { 1319, 1319, 60, 200, 160, WAVE_TRIANGLE },
+  { 1760, 1760, 160, 220, 0, WAVE_TRIANGLE },
+};
+static const SoundStep kSafeNope[] PROGMEM = {
+  { 150, 110, 140, 170, 0, WAVE_PULSE },
+};
+// C5 E5 G5, then a long C6.
+static const SoundStep kSafeFanfare[] PROGMEM = {
+  { 523, 523, 120, 220, 200, WAVE_PULSE },
+  { 659, 659, 120, 220, 200, WAVE_PULSE },
+  { 784, 784, 120, 220, 200, WAVE_PULSE },
+  { 1047, 1047, 480, 230, 0, WAVE_PULSE },
+};
+
 #define JINGLE(note) { \
   { 392, 392, 90, 200, 120, WAVE_TRIANGLE }, \
   { note, note, 320, 220, 0, WAVE_TRIANGLE }, \
@@ -97,6 +112,10 @@ const SoundRef kDiceJingles[6] = {
   SOUNDREF("dice_jingle6", kJingle6),
 };
 
+const SoundRef kSoundSafeFound = SOUNDREF("safe_found", kSafeFound);
+const SoundRef kSoundSafeNope = SOUNDREF("safe_nope", kSafeNope);
+const SoundRef kSoundSafeFanfare = SOUNDREF("safe_fanfare", kSafeFanfare);
+
 const SoundRef kSoundEntryChirp = SOUNDREF("entry_chirp", kChirp);
 const SoundRef kSoundConfirm = SOUNDREF("confirm", kConfirm);
 const SoundRef kSoundTick = SOUNDREF("tick", kTick);
@@ -108,5 +127,6 @@ const SoundRef *const kAllSounds[] = {
   &kSoundEntryChirp, &kSoundConfirm, &kSoundTick, &kSoundKick,
   &kDiceJingles[0], &kDiceJingles[1], &kDiceJingles[2],
   &kDiceJingles[3], &kDiceJingles[4], &kDiceJingles[5],
+  &kSoundSafeFound, &kSoundSafeNope, &kSoundSafeFanfare,
 };
-const uint8_t kAllSoundsCount = 16;
+const uint8_t kAllSoundsCount = 19;

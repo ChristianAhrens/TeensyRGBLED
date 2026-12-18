@@ -15,6 +15,8 @@ class Random {
   uint32_t next();
   // Uniform enough for n up to a few hundred: 16 random bits modulo n.
   uint8_t below(uint8_t n) { return (uint8_t)((next() >> 16) % n); }
+  // Same for n up to a few thousand: 24 random bits modulo n.
+  uint16_t below16(uint16_t n) { return (uint16_t)((next() >> 8) % n); }
 
  private:
   uint32_t s_;

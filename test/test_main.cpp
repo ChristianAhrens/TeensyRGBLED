@@ -14,6 +14,7 @@ int main()
   test_night();
   test_studio();
   test_dice();
+  test_safe();
   printf("%d checks, %d failures\n", g_checks, g_failures);
   return g_failures == 0 ? 0 : 1;
 }

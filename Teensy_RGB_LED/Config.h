@@ -53,6 +53,19 @@ static const unsigned long kDiceHopSpreadMs = 360; // ... and the last hop takes
 static const unsigned long kDiceWindupMs = 150;    // extra wait on the first light, so a cold audio output is awake for the first ticks
 static const uint8_t kDiceBaseHops = 15;           // a roll takes 15 to 20 hops, about 2.6 to 3.4 s
 
+// Safe cracker (docs/design.md, program 4). Positions are pot counts 0..1023.
+static const uint16_t kSafeMinSeparation = 154;       // 15 % of the range between any two numbers
+static const uint16_t kSafeEdge = 30;                 // numbers keep this far from the ends of the pot
+static const uint16_t kSafeWindowHalf = 20;           // the hit window is 2 * 20 = about 4 % of the range
+static const uint16_t kSafeFarCounts = 512;           // from this distance on the hint is fully cold
+static const unsigned long kSafeTickFarMs = 1000;     // one tick per second when far away
+static const unsigned long kSafeTickNearMs = 50;      // twenty ticks per second in the window
+static const uint8_t kSafeHintLevel = 200;            // brightness of the hot-cold LED (pot scale, before gamma)
+static const unsigned long kSafeNopeFlashMs = 150;    // brief flash after a wrong try
+static const unsigned long kSafeCelebrationMs = 1200; // sweep while the safe opens
+static const uint8_t kSafeProgressLevels[4] = { 0, 50, 130, 255 };   // LED 2 after 0..3 numbers, gold
+static const uint32_t kSafeProgressColour = 0xFFB000;
+
 // Stub programs (skeleton only)
 static const uint8_t kStubDim = 40;
 static const uint8_t kStubBright = 255;

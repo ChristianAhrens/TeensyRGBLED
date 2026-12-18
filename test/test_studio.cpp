@@ -197,8 +197,8 @@ void test_studio()
     s.press(); s.pot(0); s.press(); s.pot(1023);
     g_hal.button = true; s.run(cfg::kLongPressMs + cfg::kDebounceMs + 5); g_hal.button = false;
     s.run(cfg::kEntryCueMs + 60);
-    g_hal.pot = 3 * 171 + 85; s.run(300); s.press(); s.run(cfg::kConfirmMs + 60);
-    CHECK_EQ(s.app.currentProgram(), 3);
+    g_hal.pot = 2 * 171 + 85; s.run(300); s.press(); s.run(cfg::kConfirmMs + 60);
+    CHECK_EQ(s.app.currentProgram(), 2);
     g_hal.button = true; s.run(cfg::kLongPressMs + cfg::kDebounceMs + 5); g_hal.button = false;
     s.run(cfg::kEntryCueMs + 60);
     g_hal.pot = 85; s.run(300); s.press(); s.run(cfg::kConfirmMs + 60);
