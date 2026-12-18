@@ -1,6 +1,10 @@
 // Renders the firmware's sounds to WAV files with the real AudioCore code, so
 // they can be auditioned on a computer (for example with "afplay").
 //
+// It renders every sound of Sounds.cpp, the four Synth instruments (one note and
+// a run up and down the scale) and three Rhythm machine loops, built from the
+// same tables the firmware uses (SynthSounds.cpp, RhythmPatterns.cpp).
+//
 // Usage: render_sounds [--out DIR] [--hp HZ] [--list] [name ...]
 //   --hp HZ   apply a 2nd-order high-pass at HZ as a rough imitation of a tiny
 //             speaker that loses the bass (try 500). It does NOT model the PWM
@@ -14,6 +18,8 @@
 #include <vector>
 #include "AudioCore.h"
 #include "Sounds.h"
+#include "SynthSounds.h"
+#include "RhythmPatterns.h"
 
 static const float kPi = 3.14159265358979f;
 static float g_gain = 1.8f;   // fixed gain, so that relative loudness is preserved
@@ -38,20 +44,126 @@ struct HighPass {
   }
 };
 
-// Renders one sound, followed by 'tailMs' of silence, appending to 'out'.
-static void renderSound(const SoundRef &s, unsigned tailMs, HighPass &hp, std::vector<float> &out)
+// A rendered item is a few timed events on the two voices, played by one
+// AudioCore exactly as the firmware plays them (steps, base note, voice gain).
+struct Event {
+  unsigned long ms;
+  uint8_t voice;
+  const SoundStep *steps;
+  uint8_t count;
+  uint16_t base;
+};
+
+struct Item {
+  std::string name;
+  std::vector<Event> events;
+  uint8_t gain[2];
+  Item() { gain[0] = gain[1] = 255; }
+};
+
+static unsigned long durationOf(const SoundStep *steps, uint8_t count)
 {
-  unsigned long total = tailMs;
-  for (uint8_t k = 0; k < s.count; k++) total += pgm_read_word(&s.steps[k].durationMs);
+  unsigned long total = 0;
+  for (uint8_t k = 0; k < count; k++) total += pgm_read_word(&steps[k].durationMs);
+  return total;
+}
+
+// Renders an item, followed by 'tailMs' of silence, appending to 'out'.
+static void renderItem(const Item &item, unsigned tailMs, HighPass &hp, std::vector<float> &out)
+{
+  unsigned long total = 0;
+  for (size_t e = 0; e < item.events.size(); e++) {
+    unsigned long end = item.events[e].ms + durationOf(item.events[e].steps, item.events[e].count);
+    if (end > total) total = end;
+  }
+  total += tailMs;
+
   AudioCore core;
-  core.play(0, s.steps, s.count, 0);
+  core.setGain(0, item.gain[0]);
+  core.setGain(1, item.gain[1]);
+  size_t next = 0;
   long samples = (long)(total * (unsigned long)kAudioSampleRate / 1000);
-  unsigned long lastMs = 0;
+  unsigned long lastMs = (unsigned long)-1;
   for (long n = 0; n < samples; n++) {
     unsigned long ms = (unsigned long)(n * 1000L / kAudioSampleRate);
-    if (ms != lastMs) { core.tick(ms); lastMs = ms; }
+    if (ms != lastMs) {
+      while (next < item.events.size() && item.events[next].ms <= ms) {
+        const Event &ev = item.events[next++];
+        core.play(ev.voice, ev.steps, ev.count, ms, ev.base);
+      }
+      core.tick(ms);
+      lastMs = ms;
+    }
     out.push_back(hp.run(core.renderSample() / 256.0f * g_gain));
   }
+}
+
+static void add(Item &item, unsigned long ms, uint8_t voice, const SoundStep *steps, uint8_t count, uint16_t base = 0)
+{
+  Event e = { ms, voice, steps, count, base };
+  item.events.push_back(e);
+}
+
+// One Synth note the way the firmware plays it: a single-voice instrument takes
+// the older voice (nextVoice alternates), the Bell takes both voices.
+static void addSynthNote(Item &item, unsigned long ms, uint8_t instrument, uint8_t note, uint8_t &nextVoice)
+{
+  uint8_t countMain, countSecond;
+  const SoundStep *main = synthSteps(instrument, 0, countMain);
+  const SoundStep *second = synthSteps(instrument, 1, countSecond);
+  uint16_t hz = synthNoteHz(note);
+  if (second) {
+    add(item, ms, 0, main, countMain, hz);
+    add(item, ms, 1, second, countSecond, hz);
+  } else {
+    add(item, ms, nextVoice, main, countMain, hz);
+    nextVoice ^= 1;
+  }
+}
+
+// Two bars of the Rhythm machine: thump pattern A on voice 0, tick pattern B on
+// voice 1, a 16th note every 150 ms, with the volumes as the pot would set them.
+static void addRhythm(Item &item, uint8_t zoneA, uint8_t zoneB, uint8_t level)
+{
+  item.gain[0] = item.gain[1] = rhythmGain(level);
+  for (unsigned bar = 0; bar < 2; bar++) {
+    for (unsigned step = 0; step < 16; step++) {
+      unsigned long ms = (bar * 16 + step) * 150UL;
+      if (rhythmPattern(0, zoneA) & (1U << step)) add(item, ms, 0, kSoundKick.steps, kSoundKick.count);
+      if (rhythmPattern(1, zoneB) & (1U << step)) add(item, ms, 1, kSoundTick.steps, kSoundTick.count);
+    }
+  }
+}
+
+static void buildItems(std::vector<Item> &items)
+{
+  // Every plain sound of Sounds.cpp.
+  for (uint8_t i = 0; i < kAllSoundsCount; i++) {
+    Item it;
+    it.name = kAllSounds[i]->name;
+    add(it, 0, 0, kAllSounds[i]->steps, kAllSounds[i]->count);
+    items.push_back(it);
+  }
+  // The Synth instruments: the demo note (C6), then a run up and down the scale.
+  for (uint8_t inst = 0; inst < kSynthInstrumentCount; inst++) {
+    Item one;
+    one.name = std::string("synth_") + synthInstrumentName(inst) + "_note";
+    uint8_t nv = 0;
+    addSynthNote(one, 0, inst, 5, nv);
+    items.push_back(one);
+
+    Item run;
+    run.name = std::string("synth_") + synthInstrumentName(inst) + "_run";
+    nv = 0;
+    unsigned long t = 0;
+    for (int n = 0; n < 15; n++, t += 110) addSynthNote(run, t, inst, (uint8_t)n, nv);
+    for (int n = 13; n >= 0; n--, t += 110) addSynthNote(run, t, inst, (uint8_t)n, nv);
+    items.push_back(run);
+  }
+  // The Rhythm machine: the start state, a sparse and a busy overlay.
+  Item r1; r1.name = "rhythm_default";   addRhythm(r1, 3, 2, 180); items.push_back(r1);
+  Item r2; r2.name = "rhythm_sparse";    addRhythm(r2, 2, 1, 180); items.push_back(r2);
+  Item r3; r3.name = "rhythm_busy";      addRhythm(r3, 7, 7, 180); items.push_back(r3);
 }
 
 static bool writeWav(const std::string &path, const std::vector<float> &samples)
@@ -97,29 +209,41 @@ int main(int argc, char **argv)
     else names.push_back(argv[i]);
   }
   if (hpHz > 0) g_gain = 1.0f;   // the high-pass overshoots on square waves, keep the preview from clipping
+  std::vector<Item> items;
+  buildItems(items);
   if (list) {
-    for (uint8_t i = 0; i < kAllSoundsCount; i++) printf("%s\n", kAllSounds[i]->name);
+    for (size_t i = 0; i < items.size(); i++) printf("%s\n", items[i].name.c_str());
     return 0;
   }
 
   std::vector<float> all;
   int rendered = 0;
-  for (uint8_t i = 0; i < kAllSoundsCount; i++) {
-    const SoundRef &s = *kAllSounds[i];
+  for (size_t i = 0; i < items.size(); i++) {
+    const Item &item = items[i];
     if (!names.empty()) {
       bool wanted = false;
-      for (size_t k = 0; k < names.size(); k++) if (names[k] == s.name) wanted = true;
+      for (size_t k = 0; k < names.size(); k++) if (names[k] == item.name) wanted = true;
       if (!wanted) continue;
     }
     HighPass hp;
     if (hpHz > 0) hp.set(hpHz, kAudioSampleRate);
     std::vector<float> one;
-    renderSound(s, 120, hp, one);
+    renderItem(item, 120, hp, one);
     float peak = 0;
     for (size_t n = 0; n < one.size(); n++) if (fabsf(one[n]) > peak) peak = fabsf(one[n]);
-    std::string path = dir + "/" + s.name + ".wav";
+    // The preview gain is generous, so two overlapping voices can exceed full scale. The firmware's
+    // own mix never does (it is designed to stay inside the PWM range), so scale such a file down
+    // instead of letting it clip, which would add distortion the box does not have.
+    float scale = 1.0f;
+    if (peak > 0.98f) {
+      scale = 0.98f / peak;
+      for (size_t n = 0; n < one.size(); n++) one[n] *= scale;
+    }
+    std::string path = dir + "/" + item.name + ".wav";
     if (!writeWav(path, one)) { fprintf(stderr, "cannot write %s (does the directory exist?)\n", path.c_str()); return 1; }
-    printf("%-26s %5.0f ms  peak %.2f  -> %s\n", s.name, one.size() * 1000.0 / kAudioSampleRate, peak, path.c_str());
+    printf("%-26s %5.0f ms  peak %.2f", item.name.c_str(), one.size() * 1000.0 / kAudioSampleRate, peak);
+    if (scale < 1.0f) printf(" (scaled by %.2f)", scale);
+    printf("  -> %s\n", path.c_str());
     all.insert(all.end(), one.begin(), one.end());
     all.insert(all.end(), (size_t)(kAudioSampleRate * 0.3), 0.0f);
     rendered++;

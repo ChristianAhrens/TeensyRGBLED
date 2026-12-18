@@ -22,6 +22,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 - Safe cracker (program 4): hidden combination of three pot positions, hot-cold hint LED, speeding ticks, soft "nope", progress LED and an opening celebration. Three sounds added (found, nope, fanfare), and `Random::below16`. Host-tested, not yet run on the box.
 - Synth (program 3): the pot is a 15-note pentatonic keyboard, a short press changes between four instruments (Beep, Pluck, Bell, Pad), and both LEDs follow the note's hue and envelope. The sound engine can play steps as per-mille of a base note. Host-tested, not yet run on the box.
 - Rhythm machine (program 2): two 16-step patterns from preset banks at 100 BPM, per-pattern volume, orange and cyan hit flashes with edit hints. All six programs are now real; the placeholder programs and their constants are removed. `AudioCore::gain()` getter for tests. Host-tested, not yet run on the box.
+- The WAV renderer also plays the four Synth instruments (a note and a run) and three Rhythm machine loops, with the firmware's own tables. The Synth's notes and instruments moved into `SynthSounds.cpp` and the Rhythm presets into `RhythmPatterns.cpp`, so tools and firmware share them. Files that would clip at the preview gain are scaled down.
 
 ### Changed
 - **Firmware rewritten as a skeleton** (button, pot, LEDs, mode manager, selection mode, placeholder programs), replacing the 2017 sketch. Host tests in `test/`.

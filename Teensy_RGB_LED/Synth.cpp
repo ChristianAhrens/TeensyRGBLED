@@ -3,61 +3,7 @@
 #include "Config.h"
 #include "Audio.h"
 #include "Color.h"
-#include "AudioCore.h"
-
-// C major pentatonic from C5 to A7. The pot is split into 15 zones, one per note.
-static const uint16_t kNoteHz[cfg::kSynthNotes] PROGMEM = {
-  523, 587, 659, 784, 880,
-  1047, 1175, 1319, 1568, 1760,
-  2093, 2349, 2637, 3136, 3520,
-};
-
-uint16_t synthNoteHz(uint8_t note)
-{
-  return pgm_read_word(&kNoteHz[note < cfg::kSynthNotes ? note : cfg::kSynthNotes - 1]);
-}
-
-// Instruments. The step frequencies are per-mille of the note (1000 = the note
-// itself), so each instrument is a few steps in flash for all 15 notes.
-// All values are untuned starting points.
-
-// 1 Beep: a clean square with a short decay.
-static const SoundStep kBeep[] PROGMEM = {
-  { 1000, 1000, 40, 230, 200, WAVE_SQUARE },
-  { 1000, 1000, 200, 200, 0, WAVE_SQUARE },
-};
-// 2 Pluck: fast attack, quick decay.
-static const SoundStep kPluck[] PROGMEM = {
-  { 1000, 1000, 6, 0, 255, WAVE_PULSE },
-  { 1000, 1000, 90, 255, 70, WAVE_PULSE },
-  { 1000, 1000, 160, 70, 0, WAVE_PULSE },
-};
-// 3 Bell: two voices, a little detuned from each other, with a long decay.
-static const SoundStep kBellA[] PROGMEM = {
-  { 1000, 1000, 8, 0, 210, WAVE_TRIANGLE },
-  { 1000, 1000, 1000, 210, 0, WAVE_TRIANGLE },
-};
-static const SoundStep kBellB[] PROGMEM = {
-  { 1007, 1007, 8, 0, 150, WAVE_TRIANGLE },
-  { 1007, 1007, 1000, 150, 0, WAVE_TRIANGLE },
-};
-// 4 Pad: slow attack, a sustained tone with vibrato, then a release.
-static const SoundStep kPad[] PROGMEM = {
-  { 1000, 1000, 140, 0, 200, WAVE_TRIANGLE },
-  { 1000, 1008, 90, 200, 200, WAVE_TRIANGLE },
-  { 1008, 1000, 90, 200, 200, WAVE_TRIANGLE },
-  { 1000, 992, 90, 200, 200, WAVE_TRIANGLE },
-  { 992, 1000, 90, 200, 200, WAVE_TRIANGLE },
-  { 1000, 1008, 90, 200, 200, WAVE_TRIANGLE },
-  { 1008, 1000, 90, 200, 200, WAVE_TRIANGLE },
-  { 1000, 992, 90, 200, 200, WAVE_TRIANGLE },
-  { 992, 1000, 90, 200, 200, WAVE_TRIANGLE },
-  { 1000, 1000, 400, 200, 0, WAVE_TRIANGLE },
-};
-
-#define COUNT(a) ((uint8_t)(sizeof(a) / sizeof((a)[0])))
-
-static const uint8_t kInstruments = 4;
+#include "SynthSounds.h"
 
 static void playNote(Ctx &c, uint8_t note)
 {
@@ -66,14 +12,17 @@ static void playNote(Ctx &c, uint8_t note)
   if (!c.audio) return;
   uint16_t hz = synthNoteHz(note);
   c.audio->prepare(c.now);               // keep the output awake while the owner plays
-  switch (s.instrument) {
-    case 0: c.audio->play(s.nextVoice, kBeep, COUNT(kBeep), c.now, hz); s.nextVoice ^= 1; break;
-    case 1: c.audio->play(s.nextVoice, kPluck, COUNT(kPluck), c.now, hz); s.nextVoice ^= 1; break;
-    case 2:
-      c.audio->play(0, kBellA, COUNT(kBellA), c.now, hz);
-      c.audio->play(1, kBellB, COUNT(kBellB), c.now, hz);
-      break;
-    default: c.audio->play(s.nextVoice, kPad, COUNT(kPad), c.now, hz); s.nextVoice ^= 1; break;
+  uint8_t countMain, countSecond;
+  const SoundStep *main = synthSteps(s.instrument, 0, countMain);
+  const SoundStep *second = synthSteps(s.instrument, 1, countSecond);
+  if (second) {
+    // A two-voice instrument (the Bell) takes both voices.
+    c.audio->play(0, main, countMain, c.now, hz);
+    c.audio->play(1, second, countSecond, c.now, hz);
+  } else {
+    // A single-voice instrument takes the older voice, so the tail of the previous note keeps sounding.
+    c.audio->play(s.nextVoice, main, countMain, c.now, hz);
+    s.nextVoice ^= 1;
   }
 }
 
@@ -124,7 +73,7 @@ void synthUpdate(Ctx &c)
   if (c.potMoved) s.armed = true;
 
   if (c.shortPress) {
-    s.instrument = (uint8_t)((s.instrument + 1) % kInstruments);
+    s.instrument = (uint8_t)((s.instrument + 1) % kSynthInstrumentCount);
     playNote(c, cfg::kSynthDemoNote);          // the demo note, so the new sound is heard
   } else if (s.armed) {
     uint8_t zone = c.pot.zone(cfg::kSynthNotes, s.zone);

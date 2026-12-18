@@ -23,6 +23,15 @@ make -C tools sounds-speaker   # the same with a rough imitation of a tiny speak
 afplay tools/build/sounds/all.wav
 ```
 
+Besides the plain sounds, it renders the four Synth instruments, each as `synth_<name>_note` (the C6 demo note) and `synth_<name>_run` (the scale up and down, with the overlapping notes of two voices), and three Rhythm machine loops of two bars, `rhythm_default` (the start state), `rhythm_sparse` and `rhythm_busy`. They use the same note tables, instruments and presets as the firmware. To list the names, or to render only some, run the tool directly:
+
+```
+./tools/build/render_sounds --list
+./tools/build/render_sounds --out tools/build/sounds synth_bell_run rhythm_default
+```
+
+A file that would clip at the preview gain is scaled down, and the tool says so.
+
 The sounds are untuned starting values, and the preview does not model the real speaker.
 
 `make -C test` also compiles the real AVR glue (`Audio_avr.cpp`) against fake registers on the computer, once with the audio enabled and once disabled. That checks the register values and the interrupt logic, but it is **not** a real AVR compile.

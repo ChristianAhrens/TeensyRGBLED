@@ -158,7 +158,7 @@ The pot acts as an always-live keyboard.
   - **Voices:** single-voice instruments alternate between the two voices, so a new note takes the older one and the tail of the previous one keeps sounding. The Bell takes both.
   - **LEDs:** both show the hue of the note (15 steps round the wheel, C5 red) at the brightness of the loudest voice's envelope, through gamma. At rest they are dark.
   - **Power:** every note keeps the audio output awake for 3 s, so a run of notes has no wake-up delay. This costs the carrier current (estimated 7 to 10 mA) while playing and for 3 s after.
-  - **Not yet auditionable:** the WAV renderer only plays absolute sounds, so the instruments cannot be rendered on the Mac yet.
+  - **Audition:** `make -C tools sounds` renders every instrument as a single note (`synth_<name>_note`, the C6 demo note) and as a run up and down the scale (`synth_<name>_run`), using the same data as the firmware (`SynthSounds.cpp`).
   - **Selection mode:** after choosing the program again, the pot plays nothing until it is moved.
 
 ### Program 4: Safe cracker
@@ -262,6 +262,7 @@ Both banks are starting ideas, written with the aim that overlaid pairs work mus
 - **Start state:** both zones at a mid-density preset, for example bank A zone 3 and bank B zone 2, with both volumes at a middle value, so the first listen sounds like a rhythm.
 - **Implementation notes:** `Rhythm.cpp`, all values untuned starting points in `Config.h`.
   - **Start:** state 1 (pattern A), the presets above, volume level 180 of 255. The pot edits nothing until it is moved, so the first listen is the default rhythm. The first step comes 200 ms after the start so the audio output is awake.
+  - **Audition:** `rhythm_default` (the start state), `rhythm_sparse` and `rhythm_busy` render two bars of the overlay with the firmware's tables (`RhythmPatterns.cpp`).
   - **Drums:** pattern A is the existing kick sound (falling triangle sweep) on voice 0, pattern B the existing noise tick on voice 1. Both are untuned, and the tick is very short.
   - **Volume:** the pot gives a level of 0 to 255, squared into the voice gain (`level * level / 255`), so the lower half is not nearly as loud as the upper half. Volume A is the gain of voice 0 and volume B of voice 1. The gains go back to full while the selection mode is open (its sounds use the same voices) and are restored on return.
   - **Step clock:** a 16th note is 150 ms and the next step time advances by exactly 150 ms, which a test checks over 8 minutes with a slow loop. While the selection mode is open the beat stands still.
