@@ -17,6 +17,10 @@ struct SoundRef {
 // The six selection sounds, in program order, see "Selection sounds" in design.md.
 extern const SoundRef kSelectionSounds[6];
 
+// Dice result jingles, one per option: a short lead-in, then a pentatonic note
+// that rises with the option (C5 D5 E5 G5 A5 C6).
+extern const SoundRef kDiceJingles[6];
+
 // Other sounds.
 extern const SoundRef kSoundEntryChirp;   // the 2 s hold is reached
 extern const SoundRef kSoundConfirm;      // a program is selected

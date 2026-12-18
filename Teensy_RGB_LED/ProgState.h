@@ -23,7 +23,20 @@ struct StudioState {
   unsigned long flashStart;  // the edit flash starts a cycle here
 };
 
+struct DiceState {
+  uint8_t phase;             // 0 = preview, 1 = rolling, 2 = result
+  uint8_t sides;             // 2..6
+  uint8_t zone;              // pot zone 0..4 behind 'sides', for the hysteresis
+  bool armed;                // the pot has moved since the program (re)started or resumed
+  uint8_t hops;              // total hops of this roll
+  uint8_t hop;               // hops done so far
+  uint8_t winner;            // 0..sides-1
+  unsigned long nextHop;     // when the light moves on
+  unsigned long pausedAt;    // when the selection mode opened
+};
+
 union ProgState {
+  DiceState dice;
   StudioState studio;
   StubState stub;
   NightState night;

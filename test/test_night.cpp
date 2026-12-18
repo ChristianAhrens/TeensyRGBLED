@@ -198,7 +198,8 @@ void test_night()
     PotLogic pot; pot.update(600);
     g_progState.night.sun = true;
     g_progState.night.lastInput = 12345;
-    Ctx c = { 1000000UL, leds, pot, false, false };
+    Random rng;
+    Ctx c = { 1000000UL, leds, pot, false, false, 0, rng };
     nightStart(c);
     CHECK(!g_progState.night.sun);
     CHECK_EQ(g_progState.night.lastInput, 1000000UL);

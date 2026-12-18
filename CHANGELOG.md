@@ -18,6 +18,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 - Selection sounds, entry chirp and confirm blip are wired into the app. The audio output is woken after a press is held for 1 s.
 - Night light (program 6): pot brightness with a dim floor, moon and sun colours on both LEDs, 20 minute idle timer with a one minute fade-out. Host-tested, not yet run on the box.
 - Colour studio (program 1): pot paints both LEDs through five steps, orange and cyan defaults, edit flash. Host-tested, not yet run on the box. `App::begin()` takes an optional start program so tests can run on a placeholder.
+- Dice (program 5): pot picks 2 to 6 sides, a short press rolls a slowing light over the colour channels, with ticks and a jingle for the winner. New shared `Random` generator, seeded at the first press. Six dice jingles added to the sound list. Host-tested, not yet run on the box.
 
 ### Changed
 - **Firmware rewritten as a skeleton** (button, pot, LEDs, mode manager, selection mode, placeholder programs), replacing the 2017 sketch. Host tests in `test/`.

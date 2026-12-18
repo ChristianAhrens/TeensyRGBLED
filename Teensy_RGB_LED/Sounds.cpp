@@ -61,6 +61,17 @@ static const SoundStep kKick[] PROGMEM = {
   { 600, 250, 90, 255, 0, WAVE_TRIANGLE },
 };
 
+#define JINGLE(note) { \
+  { 392, 392, 90, 200, 120, WAVE_TRIANGLE }, \
+  { note, note, 320, 220, 0, WAVE_TRIANGLE }, \
+}
+static const SoundStep kJingle1[] PROGMEM = JINGLE(523);
+static const SoundStep kJingle2[] PROGMEM = JINGLE(587);
+static const SoundStep kJingle3[] PROGMEM = JINGLE(659);
+static const SoundStep kJingle4[] PROGMEM = JINGLE(784);
+static const SoundStep kJingle5[] PROGMEM = JINGLE(880);
+static const SoundStep kJingle6[] PROGMEM = JINGLE(1047);
+
 #define COUNT(a) ((uint8_t)(sizeof(a) / sizeof((a)[0])))
 #ifdef ARDUINO
 #define SOUNDREF(n, a) { a, COUNT(a) }
@@ -77,6 +88,15 @@ const SoundRef kSelectionSounds[6] = {
   SOUNDREF("select6_night_light", kSel6),
 };
 
+const SoundRef kDiceJingles[6] = {
+  SOUNDREF("dice_jingle1", kJingle1),
+  SOUNDREF("dice_jingle2", kJingle2),
+  SOUNDREF("dice_jingle3", kJingle3),
+  SOUNDREF("dice_jingle4", kJingle4),
+  SOUNDREF("dice_jingle5", kJingle5),
+  SOUNDREF("dice_jingle6", kJingle6),
+};
+
 const SoundRef kSoundEntryChirp = SOUNDREF("entry_chirp", kChirp);
 const SoundRef kSoundConfirm = SOUNDREF("confirm", kConfirm);
 const SoundRef kSoundTick = SOUNDREF("tick", kTick);
@@ -86,5 +106,7 @@ const SoundRef *const kAllSounds[] = {
   &kSelectionSounds[0], &kSelectionSounds[1], &kSelectionSounds[2],
   &kSelectionSounds[3], &kSelectionSounds[4], &kSelectionSounds[5],
   &kSoundEntryChirp, &kSoundConfirm, &kSoundTick, &kSoundKick,
+  &kDiceJingles[0], &kDiceJingles[1], &kDiceJingles[2],
+  &kDiceJingles[3], &kDiceJingles[4], &kDiceJingles[5],
 };
-const uint8_t kAllSoundsCount = 10;
+const uint8_t kAllSoundsCount = 16;

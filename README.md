@@ -34,7 +34,7 @@ There is a single line of development, `master`, and it is a construction site. 
 | Concept and program design | **Done** in [docs/design.md](docs/design.md). Timings, tones and colours are starting values that need tuning on the real box. |
 | Firmware architecture | **Planned** in [docs/architecture.md](docs/architecture.md). |
 | Firmware skeleton | **Written and unit-tested on the host** (button, knob, LEDs, mode manager, selection mode, six placeholder programs). Not yet compiled for the Teensy in the Arduino IDE, and not yet run on the box. |
-| The six real programs | **2 of 6 written:** Night light and Colour studio (host-tested, not yet run on the box). The other four are still placeholders. Planned order: Dice, Safe cracker, Synth, Rhythm machine. |
+| The six real programs | **3 of 6 written:** Night light, Colour studio and Dice (host-tested, not yet run on the box). The other three are still placeholders. Planned order: Safe cracker, Synth, Rhythm machine. |
 | Sound engine | **Core written and unit-tested on the host** (voices, sound player, power state, six selection sounds as untuned starting values). You can already listen to the sounds on a computer, see [docs/building.md](docs/building.md). The timer and interrupt code for pin 9 is written and tested against stub registers, but not yet compiled for the Teensy, and it only switches on after the LED 1 blue rewiring. Nothing has been heard on the real speaker. |
 | Hardware changes | **Not done yet.** Move LED 1 blue to pin 15, add the potentiometer and the speaker, see below. |
 

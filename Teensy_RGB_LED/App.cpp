@@ -7,7 +7,7 @@
 App::App(Audio *audio)
   : mode_(RUN), current_(0), zone_(PotLogic::kNoZone), chosen_(0),
     modeSince_(0), lastActivity_(0), lastPotRead_(0), soundStart_(0),
-    prepared_(false), audio_(audio)
+    prepared_(false), audio_(audio), seeded_(false)
 {
 }
 
@@ -18,7 +18,7 @@ void App::playSound(const SoundRef &sound, unsigned long now)
 
 Ctx App::makeCtx(unsigned long now, bool shortPress, bool potMoved)
 {
-  Ctx c = { now, leds_, pot_, shortPress, potMoved };
+  Ctx c = { now, leds_, pot_, shortPress, potMoved, audio_, rng_ };
   return c;
 }
 
@@ -66,6 +66,14 @@ void App::update(unsigned long now)
     potMoved = pot_.moved();
   }
   ButtonEvents ev = button_.update(now, hal_button_down());
+
+  // Seed the random numbers once, from the timing of the first press and the
+  // ADC noise of the pot, so that they differ from one power-up to the next.
+  if (ev.pressDown && !seeded_) {
+    rng_.mix((uint32_t)now);
+    rng_.mix((uint32_t)hal_pot_read());
+    seeded_ = true;
+  }
 
   switch (mode_) {
     case RUN: {

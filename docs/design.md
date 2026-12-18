@@ -158,7 +158,7 @@ The box hides a combination of **3 numbers**, each a position of the pot. Find t
 
 - **Round:** number 1, then 2, then 3. After number 3 the safe opens with a fanfare, and a new random combination is drawn.
 - **Combination:** three random positions, kept apart by a minimum separation (starting idea: at least 15 % of the pot range between any two) so they are not trivially adjacent. The positions stay hidden until found.
-- **Seed (new):** the random numbers must not repeat on every power-up. Seed `randomSeed()` from the ADC noise combined with the timing of the first button press. This also removes the old "unseeded rand()" quirk for this program.
+- **Seed (new):** the random numbers must not repeat on every power-up. Seed `randomSeed()` from the ADC noise combined with the timing of the first button press. This also removes the old "unseeded rand()" quirk for this program. (Implemented as the shared `Random` class, see Dice below.)
 - **Hint (decided: smooth everywhere):** the distance from the pot to the current target drives two cues across the whole pot range:
   - **LED 1** runs along the hue wheel from cold blue (far) through cyan, green and yellow to hot red (near).
   - **Ticks** from the audio engine's click voice speed up as the distance shrinks. Starting idea: about one tick per second far away and around twenty per second right at the target. To be tuned by ear.
@@ -184,6 +184,12 @@ A die with 2 to 6 sides, shown as a roulette over the box's six colour channels.
 - **After the roll (decided):** the winner stays lit until the next press. Turning the pot returns to the dim preview for the new N, and the next press rolls again.
 - **Voices:** ticks use the audio engine's click voice and the jingle uses a note voice.
 - **Start state:** the dim preview for the N under the pot's current position.
+- **Implementation notes:** `Dice.cpp`, `Random.cpp`.
+  - **Random numbers:** the shared `Random` generator (xorshift32) is mixed at the first button press, from the press time and the raw ADC value, and handed to programs in `Ctx`. Safe cracker will use the same one. Host tests are deterministic.
+  - **Roll length:** 15 to 20 hops (the count that lands on the winner), each light staying `40 + 360 * (i / (hops - 1))^2` ms, so 40 ms for the first and 400 ms for the last. Together with a 150 ms wind-up on the first light the roll takes about 2.6 to 3.4 s. The wind-up gives a cold audio output time to wake (about 120 ms), so no tick is lost.
+  - **Sounds:** a tick per light (voice 0) and the six result jingles (voice 1): a lead-in note and then C5, D5, E5, G5, A5 or C6 for options 1 to 6. All untuned, audition with `make -C tools sounds-speaker`.
+  - **Pot during a roll:** ignored, including turns made during the roll (the result is not replaced when the roll ends). After the selection mode, the pot does not change N until it is moved again.
+  - **Preview brightness:** PWM value 30 of 255 (`cfg::kDicePreviewLevel`), to be judged on the box.
 
 ### Program 6: Night light
 

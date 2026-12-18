@@ -44,6 +44,15 @@ static const uint16_t kStudioHueOrange = 128;            // LED 1 default, hue w
 static const uint16_t kStudioHueCyan = 768;              // LED 2 default (180 degrees)
 static const uint8_t kStudioDefaultLevel = 128;          // middle of the pot's brightness scale, before gamma
 
+// Dice (docs/design.md, program 5)
+static const uint8_t kDiceMinSides = 2;
+static const uint8_t kDiceMaxSides = 6;
+static const uint8_t kDicePreviewLevel = 30;       // dim glow of the first N channels (PWM value)
+static const unsigned long kDiceHopFirstMs = 40;   // the wheel starts fast ...
+static const unsigned long kDiceHopSpreadMs = 360; // ... and the last hop takes 40 + 360 = 400 ms
+static const unsigned long kDiceWindupMs = 150;    // extra wait on the first light, so a cold audio output is awake for the first ticks
+static const uint8_t kDiceBaseHops = 15;           // a roll takes 15 to 20 hops, about 2.6 to 3.4 s
+
 // Stub programs (skeleton only)
 static const uint8_t kStubDim = 40;
 static const uint8_t kStubBright = 255;

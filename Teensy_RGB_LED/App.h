@@ -10,6 +10,7 @@
 #include "Program.h"
 #include "Audio.h"
 #include "Sounds.h"
+#include "Random.h"
 
 class App {
  public:
@@ -42,6 +43,8 @@ class App {
   unsigned long soundStart_;   // when the current selection sound (and pulse) started
   bool prepared_;              // the audio was woken by the current long hold
   Audio *audio_;
+  Random rng_;
+  bool seeded_;               // the random generator got its entropy from the first press
   ButtonLogic button_;
   PotLogic pot_;
   Leds leds_;

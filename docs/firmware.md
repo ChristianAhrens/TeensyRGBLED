@@ -37,7 +37,7 @@ All animations use blocking `delay()` calls. Button events are only noticed betw
 These are documented so that a later refactor knows what to look for. Behaviour is kept as it is until the hardware extension work starts.
 
 1. **`int` timestamps from `millis()`.** On AVR, `int` is 16 bits, so `g_iLastActionTime`, `g_iLastFallingInterrupt` and the local `iTime` wrap after about 32.8 s. A guard in `loop()` (`g_iLastActionTime > iTime`) papers over part of it. Use `unsigned long`.
-2. **Unseeded `rand()`.** Every power-up plays the same "random" sequence. A floating analogue pin read through `analogRead` would make a cheap seed, and the planned ADC input could provide one.
+2. **Unseeded `rand()`.** Every power-up plays the same "random" sequence. A floating analogue pin read through `analogRead` would make a cheap seed, and the planned ADC input could provide one. **Fixed in the new firmware:** `Random` (a small xorshift generator) is seeded once, at the first button press, from the press time and the pot's raw ADC value, and the programs share it through `Ctx`.
 3. **`sweepRGB` overshoots.** The loops run to `<= 255` and then to `>= 0`, leaving the cached values at 256 and -1 afterwards. `analogWrite` clamps, but the cache is wrong, and the next `setColor` call fixes it.
 4. **`sweepColor` rounding.** Step width is integer division, so a colour like `MOONLIGHT` doesn't land exactly on its target. The loop conditions are written to still terminate.
 5. **Dead code.** The `default` branch of `randSweep` is unreachable (`i % 6` covers 0–5). `setColor_*` range checks can never fail because the channels are masked bytes.

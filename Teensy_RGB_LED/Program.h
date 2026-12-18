@@ -5,6 +5,9 @@
 #include <stdint.h>
 #include "Leds.h"
 #include "Pot.h"
+#include "Random.h"
+
+class Audio;
 
 // Everything a program may use. Programs never touch pins or registers.
 struct Ctx {
@@ -13,6 +16,8 @@ struct Ctx {
   const PotLogic &pot;
   bool shortPress;     // a short press was completed in this loop pass
   bool potMoved;       // the pot really moved at this loop pass (not just noise)
+  Audio *audio;        // may be 0 (no sound)
+  Random &rng;         // shared, seeded at the first button press
 };
 
 struct Program {

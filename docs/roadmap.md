@@ -45,7 +45,8 @@
   The plan is in [architecture.md](architecture.md). Implementation order: Night light, Colour studio, Dice, Safe cracker, Synth, Rhythm machine.
   - [x] Night light (host-tested, not yet run on the box).
   - [x] Colour studio (host-tested, not yet run on the box).
-  - [ ] Dice, Safe cracker, Synth, Rhythm machine.
+  - [x] Dice, with six result jingles and a shared seeded `Random` (host-tested, not yet run on the box).
+  - [ ] Safe cracker, Synth, Rhythm machine.
 - [ ] Sound engine on Timer 3: two voices, volume, noise and sweeps. Design in [audio-engine.md](audio-engine.md).
   - [x] `AudioCore`, `AudioPower` and the `Audio` facade with host tests.
   - [x] The thin AVR glue (`Audio_avr.cpp`, `AudioDriver`) and a bring-up mode. Run against stub registers on a computer only; **not yet compiled with a real AVR compiler or run on the box**.
