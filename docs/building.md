@@ -25,6 +25,8 @@ afplay tools/build/sounds/all.wav
 
 The sounds are untuned starting values, and the preview does not model the real speaker.
 
+`make -C test` also compiles the real AVR glue (`Audio_avr.cpp`) against fake registers on the computer, once with the audio enabled and once disabled. That checks the register values and the interrupt logic, but it is **not** a real AVR compile.
+
 The tests do **not** compile the Arduino-specific code (`Hal_arduino.cpp`, the sketch file), so a green test run does not prove that the sketch builds in the Arduino IDE.
 
 ## Arduino IDE

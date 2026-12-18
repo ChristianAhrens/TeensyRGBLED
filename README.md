@@ -35,7 +35,7 @@ There is a single line of development, `master`, and it is a construction site. 
 | Firmware architecture | **Planned** in [docs/architecture.md](docs/architecture.md). |
 | Firmware skeleton | **Written and unit-tested on the host** (button, knob, LEDs, mode manager, selection mode, six placeholder programs). Not yet compiled for the Teensy in the Arduino IDE, and not yet run on the box. |
 | The six real programs | **Not started.** Planned order: Night light, Colour studio, Dice, Safe cracker, Synth, Rhythm machine. |
-| Sound engine | **Core written and unit-tested on the host** (voices, sound player, power state, six selection sounds as untuned starting values). You can already listen to the sounds on a computer, see [docs/building.md](docs/building.md). The timer and interrupt code for pin 9 is **not written yet**, and nothing has been heard on the real speaker. |
+| Sound engine | **Core written and unit-tested on the host** (voices, sound player, power state, six selection sounds as untuned starting values). You can already listen to the sounds on a computer, see [docs/building.md](docs/building.md). The timer and interrupt code for pin 9 is written and tested against stub registers, but not yet compiled for the Teensy, and it only switches on after the LED 1 blue rewiring. Nothing has been heard on the real speaker. |
 | Hardware changes | **Not done yet.** Move LED 1 blue to pin 15, add the potentiometer and the speaker, see below. |
 
 What the box does **today** is limited to the skeleton: program 1 runs on power-up, each placeholder program dimly lights its own colour channel, a short press toggles dim and bright, and the long press opens the selection mode with its pulsing menu. There is no sound and none of the real programs yet.
@@ -71,7 +71,7 @@ For the open questions and the work packages see the [roadmap](docs/roadmap.md).
 
 Pins in the box today: LED 1 R / G / B on 4 / 5 / 9, LED 2 R / G / B on 10 / 12 / 14, button on 6.
 
-**Planned rewiring:** LED 1 blue moves from pin 9 to pin 15, so that Timer 3 and pin 9 are free for the sound engine. After the resolder, the one line `LED1_BLUE_PIN` in [`Teensy_RGB_LED/pins.h`](Teensy_RGB_LED/pins.h) changes from 9 to 15. Wiring, power estimates and open points are in [docs/hardware.md](docs/hardware.md).
+**Planned rewiring:** LED 1 blue moves from pin 9 to pin 15, so that Timer 3 and pin 9 are free for the sound engine. After the resolder, the one line `LED1_BLUE_PIN` in [`Teensy_RGB_LED/pins.h`](Teensy_RGB_LED/pins.h) changes from 9 to 15, which also switches the sound engine on. Wiring, power estimates and open points are in [docs/hardware.md](docs/hardware.md).
 
 ## Build and flash
 

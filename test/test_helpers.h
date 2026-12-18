@@ -39,6 +39,13 @@ struct MockHal {
 extern MockHal g_hal;
 void mockReset();
 
+// Record of the audiohw_* calls, see audio_hw_mock.cpp.
+enum { HW_ATTACH = 1, HW_OFF, HW_LOW, HW_FIXED, HW_SAMPLE };
+struct HwLog { int op[4096]; int arg[4096]; int len; class AudioCore *attached; };
+extern HwLog g_hw;
+void hwReset();
+int hwCount(int op);
+
 void test_button();
 void test_pot();
 void test_color();

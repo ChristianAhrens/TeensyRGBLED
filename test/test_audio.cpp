@@ -1,5 +1,6 @@
 #include <stdlib.h>
 #include "Audio.h"
+#include "AudioDriver.h"
 #include "Sounds.h"
 #include "test_helpers.h"
 
@@ -360,10 +361,77 @@ static void test_audio_facade()
   }
 }
 
+static void test_driver()
+{
+  // begin() attaches the core and switches the output off.
+  {
+    hwReset();
+    Audio a; AudioDriver d(a);
+    d.begin();
+    CHECK_EQ(g_hw.len, 2);
+    CHECK_EQ(g_hw.op[0], HW_ATTACH);
+    CHECK(g_hw.attached == &a.core());
+    CHECK_EQ(g_hw.op[1], HW_OFF);
+    CHECK(!d.isOn());
+    // Idle updates do not call the hardware again.
+    for (unsigned long t = 0; t < 500; t++) d.update(t);
+    CHECK_EQ(g_hw.len, 2);
+  }
+  // A cold sound: low, a rising duty ramp, then sample mode, and off at the end.
+  {
+    hwReset();
+    Audio a; AudioDriver d(a);
+    d.begin();
+    a.play(0, kShort, 1, 0);
+    unsigned long t = 0;
+    bool onDuringSound = false;
+    for (; t < 1000; t++) {
+      d.update(t);
+      if (a.core().busy(0) && d.isOn()) onDuringSound = true;
+    }
+    CHECK(onDuringSound);
+    CHECK(!d.isOn());
+    CHECK_EQ(hwCount(HW_LOW), 1);
+    CHECK_EQ(hwCount(HW_SAMPLE), 1);
+    CHECK_EQ(hwCount(HW_OFF), 2);                    // begin() and the end of the sound
+    CHECK(hwCount(HW_FIXED) > 10);
+    // The order is: attach, off, low, fixed..., sample, off.
+    CHECK_EQ(g_hw.op[2], HW_LOW);
+    CHECK_EQ(g_hw.op[3], HW_FIXED);
+    CHECK_EQ(g_hw.op[g_hw.len - 1], HW_OFF);
+    CHECK_EQ(g_hw.op[g_hw.len - 2], HW_SAMPLE);
+    // The fixed duties rise, and stay within 1..256.
+    bool rising = true; int last = 0;
+    for (int i = 0; i < g_hw.len; i++) {
+      if (g_hw.op[i] != HW_FIXED) continue;
+      if (g_hw.arg[i] < last || g_hw.arg[i] < 1 || g_hw.arg[i] > 256) rising = false;
+      last = g_hw.arg[i];
+    }
+    CHECK(rising);
+  }
+  // A warm restart after a short pause goes straight to sample mode.
+  {
+    hwReset();
+    Audio a; AudioDriver d(a);
+    d.begin();
+    a.play(0, kShort, 1, 0);
+    unsigned long t = 0;
+    for (; t < 1000; t++) d.update(t);
+    int lowBefore = hwCount(HW_LOW), fixedBefore = hwCount(HW_FIXED);
+    a.play(0, kShort, 1, t);
+    for (; t < 1500; t++) d.update(t);
+    CHECK_EQ(hwCount(HW_LOW), lowBefore);
+    CHECK_EQ(hwCount(HW_FIXED), fixedBefore);
+    CHECK_EQ(hwCount(HW_SAMPLE), 2);
+    CHECK(!d.isOn());
+  }
+}
+
 void test_audio()
 {
   test_core();
   test_sounds();
   test_power();
   test_audio_facade();
+  test_driver();
 }

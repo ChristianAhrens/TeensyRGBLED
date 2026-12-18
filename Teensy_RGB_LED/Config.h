@@ -22,6 +22,11 @@ static const unsigned long kPulsePeriodMs = 500; // about 2 Hz soft pulse
 static const unsigned long kConfirmMs = 150;     // bright flash on selection
 static const unsigned long kSelectTimeoutMs = 30000;
 
+// Audio bring-up mode (see docs/audio-engine.md). Uncomment to replace the
+// normal firmware by a test program: a short press plays the next sound, the
+// pot sets the volume. Needs the speaker circuit on pin 9 and LED1_BLUE_PIN = 15.
+// #define AUDIO_BRINGUP
+
 // Stub programs (skeleton only)
 static const uint8_t kStubDim = 40;
 static const uint8_t kStubBright = 255;

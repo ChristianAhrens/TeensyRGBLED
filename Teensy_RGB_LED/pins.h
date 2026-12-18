@@ -12,6 +12,14 @@
 #define LED1_BLUE_PIN 9
 #endif
 
+// The audio engine owns Timer 3 and pin 9 (OC3A). It is only enabled once LED 1
+// blue has been moved off pin 9, otherwise it would fight with the LED.
+#if LED1_BLUE_PIN == 9
+#define AUDIO_ENABLED 0
+#else
+#define AUDIO_ENABLED 1
+#endif
+
 static const uint8_t kButtonPin = 6;   // INPUT_PULLUP, switches to GND
 // The pot is on pin 21 (A0 in the Teensy core). The HAL uses the A0 macro.
 

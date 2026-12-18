@@ -132,7 +132,7 @@ No board is attached to this machine and no AVR toolchain is installed, so the p
 
 ## Milestones
 
-**Status:** milestone 2 (skeleton) is written, with host tests. The pure part of milestone 3 (sound engine core, power state, facade, sound definitions, WAV renderer) is written and host-tested too; the AVR glue is not. It has not been compiled for the AVR or run on the box. Milestone 1 is partly done (host tests, old sketch replaced), and the build path was decided.
+**Status:** milestone 2 (skeleton) is written, with host tests. The pure part of milestone 3 (sound engine core, power state, facade, sound definitions, WAV renderer) is written and host-tested too; the AVR glue is written too, but has only been run against stub registers on a computer. It has not been compiled for the AVR or run on the box. Milestone 1 is partly done (host tests, old sketch replaced), and the build path was decided.
 
 1. **Tooling:** decide the build path, add host tests for the pure logic, tag the old sketch in git as `legacy-2017`.
 2. **Skeleton:** `pins.h`, `Button`, `Pot`, `Leds`, `App`, empty programs. Selection mode with LED feedback only. Hardware: LED 1 blue moved to pin 15, pot on pin 21.

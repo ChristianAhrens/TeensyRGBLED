@@ -45,9 +45,9 @@
   The plan is in [architecture.md](architecture.md). Implementation order: Night light, Colour studio, Dice, Safe cracker, Synth, Rhythm machine.
 - [ ] Sound engine on Timer 3: two voices, volume, noise and sweeps. Design in [audio-engine.md](audio-engine.md).
   - [x] `AudioCore`, `AudioPower` and the `Audio` facade with host tests.
-  - [ ] The thin AVR glue (`Audio_avr.cpp`: Timer 3 setup, interrupt, pin 9). Cannot be compiled on the development machine.
+  - [x] The thin AVR glue (`Audio_avr.cpp`, `AudioDriver`) and a bring-up mode. Run against stub registers on a computer only; **not yet compiled with a real AVR compiler or run on the box**.
   - [x] Host WAV renderer for auditioning sounds on the Mac (`make -C tools sounds`).
-  - [ ] Audio bring-up sketch and breadboard checklist (current draw, pops, resistor and capacitor values).
+  - [ ] Run the bring-up mode on the breadboard and fill in the checklist in [audio-engine.md](audio-engine.md) (current draw, pops, resistor and capacitor values, CPU load).
 - [ ] Program-selection mode with LED channel flash plus a distinct sound per program (the LED part exists in the skeleton).
 - [ ] The six programs, once defined.
 - [ ] Update `docs/hardware.md` and `CLAUDE.md` pin lists, README usage, and add a manual test checklist.

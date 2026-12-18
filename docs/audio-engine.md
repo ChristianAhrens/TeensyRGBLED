@@ -1,6 +1,6 @@
 # Sound engine (design)
 
-Status: **the pure logic is implemented and host-tested** (`AudioCore`, `AudioPower`, the `Audio` facade, `Sounds`, the WAV renderer). **Not yet written:** the AVR glue (`Audio_avr.cpp`: timer registers, the interrupt, pin 9) and the bring-up sketch, since neither can be compiled or checked on this machine. It details the "Audio engine (Timer 3)" section of [architecture.md](architecture.md). Facts read in a datasheet or in the Teensy core source are marked *(verified)*. Everything about CPU load, battery current, pops and loudness is an **estimate until measured on the box**.
+Status: **implemented and host-tested** (`AudioCore`, `AudioPower`, the `Audio` facade, `AudioDriver`, `Sounds`, the WAV renderer), **and the AVR glue is written** (`Audio_avr.cpp`: Timer 3, pin 9, the interrupt) together with a bring-up mode. The glue has been compiled and run **only against stub registers on a computer**, never with a real AVR compiler and never on the box. It details the "Audio engine (Timer 3)" section of [architecture.md](architecture.md). Facts read in a datasheet or in the Teensy core source are marked *(verified)*. Everything about CPU load, battery current, pops and loudness is an **estimate until measured on the box**.
 
 ## What the programs need
 
@@ -102,7 +102,9 @@ API sketch: `Audio::prepare()`, `Audio::play(voice, steps, count)`, `Audio::stop
 |------|----------|----------------------|
 | `AudioCore.h/.cpp` | Voices, waveform rendering (`renderSample()`), the player (`tick(now)`), sound data types | Yes |
 | `AudioPower.h/.cpp` | The `OFF/PREPARING/ON/LINGER` state machine | Yes |
-| `Audio_avr.cpp` | Timer 3 and pin setup, the interrupt handler that calls `renderSample()`, applying the power state, `noInterrupts()` | No, keep it very small |
+| `AudioDriver.h/.cpp` | Turns the `AudioPower` output into five hardware operations (`audiohw_attach/off/low/fixed/sample`) and only calls them when the state changes | Yes, with a mock of the five operations |
+| `Audio_avr.cpp` | The five operations on Timer 3 and pin 9, and the overflow interrupt that calls `renderSample()`. Uses only avr-libc registers, no Arduino functions | Against stub registers (`test/avr_stub/`), see below |
+| `AudioBringup.h/.cpp` | Bring-up mode, only compiled with `AUDIO_BRINGUP` defined in `Config.h` | Syntax only |
 | `Audio.h/.cpp` | Facade: `play`, `stop`, `prepare`, `update`. Defers a sound until the soft start is done, and combines `AudioCore` with `AudioPower` | Yes |
 | `Sounds.h/.cpp` | The sound definitions (six selection sounds, entry chirp, confirm, tick, kick) in flash, **untuned starting values** | Data |
 
@@ -121,7 +123,18 @@ The interrupt handler itself only counts overflows, calls `AudioCore::renderSamp
 - **Unit tests** (`make -C test`): frequency accuracy of each waveform (count zero crossings at 15.625 kHz), the output range for two voices at full volume (never outside 0 to 510), step timing and slides, end of a sound leaving silence, the volume gain, and the whole `AudioPower` state machine including the soft-start timing.
 - **WAV renderer (decided, done):** `make -C tools sounds` (or `sounds-speaker` for the small-speaker preview), then for example `afplay tools/build/sounds/all.wav`. It is a small host program that renders sounds with the same `AudioCore` code into a 16-bit WAV file at 15.625 kHz, so they can be auditioned on the Mac (for example with `afplay`). Optionally it applies a **rough small-speaker imitation**, a high-pass filter around a few hundred Hz, because a 0.7 inch speaker loses the bass. It does **not** model the carrier, the resistor and capacitor, or the actual speaker's response, so it is a design aid, not a replacement for listening on the real speaker.
 
+## The AVR glue
+
+- **Enabled only after the rewiring.** `pins.h` defines `AUDIO_ENABLED` as 0 while `LED1_BLUE_PIN` is 9, because pin 9 is then still an LED on Timer 3. In that case every `audiohw_*` function is an empty stub and no Timer 3 register is touched, so flashing the firmware leaves the box as it is today. Change `LED1_BLUE_PIN` to 15 after the resolder and the engine is live.
+- **The five operations** (`Audio_avr.cpp`): `off` (timer stopped, pin 9 an input), `low` (timer stopped, pin 9 driven low), `fixed(duty)` (carrier at a fixed duty, no interrupt), `sample` (carrier at 50 %, overflow interrupt on).
+- **Duty 0 is not used for the PWM.** In Fast PWM mode an `OCR3A` of 0 still gives a narrow spike each period (datasheet), so the discharge phase drives the pin low as a port output instead.
+- **The interrupt** counts overflows and renders on every second one, writing `OCR3A = 256 + sample`.
+- **How it is tested:** `make -C test` compiles the real `Audio_avr.cpp` against fake registers (`test/avr_stub/`, with the real bit positions from avr-libc's `iom32u4.h`) in two builds, enabled and disabled. It checks the register values for each operation, that the interrupt renders every second call and produces a clean 440 Hz square wave around 50 % duty, and that the disabled build touches nothing. Register and bit names were also checked against avr-libc's header for the ATmega32U4.
+- **What is still not tested:** a real AVR compile, the real interrupt timing, the CPU load, and everything electrical.
+
 ## Bring-up on a breadboard (before any soldering)
+
+Switch on the bring-up mode: uncomment `#define AUDIO_BRINGUP` in `Config.h` (and optionally `DEBUG_SERIAL` in `Debug.h`), after the resolder and with the speaker circuit built. A short press plays the next sound (the ten sounds, then a steady 440 Hz test tone), the pot sets the volume, and with `DEBUG_SERIAL` the loop passes per second are printed over USB Serial. Compare that number with and without sound as a CPU load estimate.
 
 A small standalone sketch (kept outside the main sketch folder) and a checklist:
 

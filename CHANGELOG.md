@@ -14,6 +14,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 - Firmware architecture plan (`docs/architecture.md`) and speaker circuit decision.
 - Sound engine design (`docs/audio-engine.md`), including the finding that a running PWM carrier draws an estimated 7 to 10 mA even in silence.
 - Sound engine core with host tests (`AudioCore`, `AudioPower`, `Audio`, `Sounds`), and a host tool that renders the sounds to WAV files (`tools/`).
+- AVR glue for the sound engine (`Audio_avr.cpp`, `AudioDriver`), enabled only once LED 1 blue is off pin 9, tested against stub registers, plus an optional audio bring-up mode.
 
 ### Changed
 - **Firmware rewritten as a skeleton** (button, pot, LEDs, mode manager, selection mode, placeholder programs), replacing the 2017 sketch. Host tests in `test/`.

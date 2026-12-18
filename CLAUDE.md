@@ -7,7 +7,7 @@ Battery-powered light toy: Teensy 2.0 (ATmega32U4, 5 V, 16 MHz), 2 RGB LEDs, 1 p
 - `Teensy_RGB_LED/`: the firmware, split into modules (`App`, `Button`, `Pot`, `Leds`, `Program(s)`, `Hal*`, `pins.h`, `Config.h`). **The folder name must equal the sketch name**, or the Arduino IDE refuses to open it. Only `Hal_arduino.cpp` and the `.ino` may use Arduino functions; everything else must compile on the host.
 - `test/`: host tests. Run `make -C test` after every logic change. It does not compile the AVR-specific code.
 - `tools/`: host tools. `make -C tools sounds` renders every sound to WAV for auditioning.
-- Sound engine: pure logic in `AudioCore`, `AudioPower`, `Audio`, `Sounds`; design in `docs/audio-engine.md`. The planned AVR glue (`Audio_avr.cpp`) is not written.
+- Sound engine: pure logic in `AudioCore`, `AudioPower`, `Audio`, `Sounds`; design in `docs/audio-engine.md`. The AVR glue (`Audio_avr.cpp`, `AudioDriver`) is written but only switches on when `LED1_BLUE_PIN` is not 9 (`AUDIO_ENABLED` in `pins.h`).
 - `docs/`: `building.md`, `hardware.md`, `firmware.md` (including known quirks), `design.md` (program-selection concept), `architecture.md` (firmware plan), `audio-engine.md` (sound engine), `roadmap.md`.
 - `.claude/agents/`, `.claude/skills/`: project agents and skills.
 
@@ -29,7 +29,7 @@ Battery-powered light toy: Teensy 2.0 (ATmega32U4, 5 V, 16 MHz), 2 RGB LEDs, 1 p
 6. Memory is tiny (2.5 KB RAM on the ATmega32U4). Avoid `String`, dynamic allocation and large tables in RAM.
 7. Keep comments in English, two-space indentation (`.editorconfig`).
 8. Don't commit or push unless asked.
-9. Anything in `#ifdef ARDUINO` or `#ifdef __AVR__` is not exercised by the host tests. Keep those branches tiny, and say so when changing them.
+9. `#ifdef ARDUINO` code is not exercised by the host tests, and `Audio_avr.cpp` is only exercised against stub registers (`test/avr_stub/`), never compiled with a real AVR compiler. Keep those parts tiny, and say so when changing them.
 
 ## Building
 

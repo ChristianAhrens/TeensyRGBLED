@@ -92,8 +92,13 @@ void AudioCore::play(uint8_t voice, const SoundStep *steps, uint8_t count, unsig
   v.count = count;
   v.idx = 0;
   v.stepStart = now;
-  v.phase = 0;
-  v.lfsr = 0xACE1;
+  {
+    // phase and lfsr belong to the interrupt, so reset them with interrupts off.
+    AUDIO_ATOMIC_BEGIN();
+    v.phase = 0;
+    v.lfsr = 0xACE1;
+    AUDIO_ATOMIC_END();
+  }
   v.active = true;
   loadStep(v);
   tick(now);   // handles zero-length first steps, and sets the start values
