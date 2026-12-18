@@ -44,7 +44,16 @@ struct SafeState {
   unsigned long pausedAt;    // when the selection mode opened
 };
 
+struct SynthState {
+  uint8_t instrument;        // 0..3: Beep, Pluck, Bell, Pad
+  uint8_t zone;              // pot zone 0..14 of the last note, for the hysteresis
+  uint8_t note;              // note whose hue the LEDs show
+  uint8_t nextVoice;         // voice for the next single-voice note (the older one)
+  bool armed;                // the pot has moved since the program (re)started or resumed
+};
+
 union ProgState {
+  SynthState synth;
   SafeState safe;
   DiceState dice;
   StudioState studio;

@@ -249,7 +249,7 @@ void test_safe()
     s.goTo(s.target(0)); s.press();
     g_hal.button = true; s.run(cfg::kLongPressMs + cfg::kDebounceMs + 5); g_hal.button = false;
     s.run(cfg::kEntryCueMs + 60);
-    g_hal.pot = 2 * 171 + 85; s.run(300); s.press(); s.run(cfg::kConfirmMs + 60);   // a placeholder
+    g_hal.pot = 2 * 171 + 85; s.run(300); s.press(); s.run(cfg::kConfirmMs + 60);   // another program (Synth)
     g_hal.button = true; s.run(cfg::kLongPressMs + cfg::kDebounceMs + 5); g_hal.button = false;
     s.run(cfg::kEntryCueMs + 60);
     g_hal.pot = 3 * 171 + 85; s.run(300); s.press(); s.run(cfg::kConfirmMs + 60);

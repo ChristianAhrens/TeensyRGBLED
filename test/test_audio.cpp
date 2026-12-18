@@ -427,8 +427,49 @@ static void test_driver()
   }
 }
 
+static void test_base_note()
+{
+  // Per-mille steps: 1000 is the note itself, 1500 a fifth above, and slides follow.
+  static const SoundStep ratio[] = {
+    { 1000, 1000, 100, 255, 255, WAVE_SQUARE },
+    { 1500, 1500, 100, 255, 255, WAVE_SQUARE },
+    { 1000, 2000, 100, 255, 255, WAVE_SQUARE },
+  };
+  {
+    AudioCore c;
+    c.play(0, ratio, 3, 0, 440);
+    CHECK_EQ(c.inc(0), AudioCore::freqToInc(440));
+    c.tick(150);
+    CHECK_EQ(c.inc(0), AudioCore::freqToInc(660));
+    c.tick(250);                                      // halfway through the slide 440 -> 880
+    CHECK(abs((int)c.inc(0) - (int)AudioCore::freqToInc(660)) <= 2);
+    c.tick(299);
+    CHECK(c.inc(0) > AudioCore::freqToInc(860));
+  }
+  // Absolute sounds are unchanged, and a base does not leak into the next sound.
+  {
+    AudioCore c;
+    c.play(0, ratio, 3, 0, 440);
+    c.play(0, kShort, 1, 0);
+    CHECK_EQ(c.inc(0), AudioCore::freqToInc(440));
+    c.play(0, kShort, 1, 0, 880);                     // 440 per-mille of 880 Hz = 387 Hz
+    CHECK_EQ(c.inc(0), AudioCore::freqToInc(387));
+  }
+  // The base survives the wait for a cold output.
+  {
+    Audio a;
+    a.play(0, ratio, 3, 0, 440);
+    CHECK(a.core().inc(0) == 0);                      // not started yet
+    unsigned long t = 0;
+    while (!a.core().busy(0) && t < 1000) a.update(t++);
+    CHECK(a.core().busy(0));
+    CHECK_EQ(a.core().inc(0), AudioCore::freqToInc(440));
+  }
+}
+
 void test_audio()
 {
+  test_base_note();
   test_core();
   test_sounds();
   test_power();

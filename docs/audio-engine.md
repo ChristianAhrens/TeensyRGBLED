@@ -123,6 +123,10 @@ The interrupt handler itself only counts overflows, calls `AudioCore::renderSamp
 - **Unit tests** (`make -C test`): frequency accuracy of each waveform (count zero crossings at 15.625 kHz), the output range for two voices at full volume (never outside 0 to 510), step timing and slides, end of a sound leaving silence, the volume gain, and the whole `AudioPower` state machine including the soft-start timing.
 - **WAV renderer (decided, done):** `make -C tools sounds` (or `sounds-speaker` for the small-speaker preview), then for example `afplay tools/build/sounds/all.wav`. It is a small host program that renders sounds with the same `AudioCore` code into a 16-bit WAV file at 15.625 kHz, so they can be auditioned on the Mac (for example with `afplay`). Optionally it applies a **rough small-speaker imitation**, a high-pass filter around a few hundred Hz, because a 0.7 inch speaker loses the bass. It does **not** model the carrier, the resistor and capacitor, or the actual speaker's response, so it is a design aid, not a replacement for listening on the real speaker.
 
+## Base-note sounds
+
+`AudioCore::play()` and `Audio::play()` take an optional `baseHz`. With 0 (the default) the step frequencies are in Hz. With a base note they are per-mille of it (1000 = the note, 1007 = 0.7 % higher), so one set of steps in flash serves every note of an instrument. The Synth uses this for its four instruments, and it is host-tested (`test_audio.cpp`). The base is kept while a sound waits for a cold output to wake.
+
 ## Wiring into the app
 
 - **Entry:** a press held for 1 s calls `Audio::prepare()` (`cfg::kPrepareHoldMs`), so the output is warm when the entry chirp starts at 2 s. Short presses never wake the output, which keeps the silent Night light silent. On the long press the programs' sounds are stopped and the chirp plays.

@@ -23,6 +23,7 @@ AudioCore::AudioCore()
     v.count = 0;
     v.idx = 0;
     v.gain = 255;
+    v.base = 0;
     v.active = false;
     v.vol0 = v.vol1 = 0;
     v.inc0 = v.inc1 = 0;
@@ -43,6 +44,10 @@ void AudioCore::loadStep(Voice &v)
   const SoundStep *s = &v.steps[v.idx];
   uint16_t f0 = pgm_read_word(&s->freqStart);
   uint16_t f1 = pgm_read_word(&s->freqEnd);
+  if (v.base) {
+    f0 = (uint16_t)((uint32_t)v.base * f0 / 1000UL);
+    f1 = (uint16_t)((uint32_t)v.base * f1 / 1000UL);
+  }
   v.dur = pgm_read_word(&s->durationMs);
   v.vol0 = pgm_read_byte(&s->volStart);
   v.vol1 = pgm_read_byte(&s->volEnd);
@@ -80,7 +85,8 @@ void AudioCore::finish(Voice &v)
   AUDIO_ATOMIC_END();
 }
 
-void AudioCore::play(uint8_t voice, const SoundStep *steps, uint8_t count, unsigned long now)
+void AudioCore::play(uint8_t voice, const SoundStep *steps, uint8_t count, unsigned long now,
+                     uint16_t baseHz)
 {
   if (voice >= kAudioVoices) return;
   Voice &v = v_[voice];
@@ -90,6 +96,7 @@ void AudioCore::play(uint8_t voice, const SoundStep *steps, uint8_t count, unsig
   }
   v.steps = steps;
   v.count = count;
+  v.base = baseHz;
   v.idx = 0;
   v.stepStart = now;
   {

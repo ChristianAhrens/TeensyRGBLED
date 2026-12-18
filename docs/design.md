@@ -151,6 +151,15 @@ The pot acts as an always-live keyboard.
 - **LEDs (decided):** both LEDs show the hue of the current note, mapped across the 15 notes around the hue wheel, and their brightness follows the note's envelope (loud = bright, fading out with the sound). At rest the LEDs are dark.
 - **Start state:** instrument 1 (Beep).
 - **Not used:** the button's long press (reserved), pot hold for anything else.
+- **Implementation notes:** `Synth.cpp`, all values untuned starting points.
+  - **Notes:** C5 D5 E5 G5 A5, then the same one and two octaves higher (523 Hz to 3520 Hz), so the range starts an octave above the proposal because of the small speaker. The pot is 15 zones with the usual hysteresis.
+  - **Base-note sounds:** an instrument is a few steps in flash whose frequencies are per-mille of the note (`AudioCore::play(..., baseHz)`), so four instruments serve all 15 notes without tables of 60 sounds.
+  - **Instruments:** Beep (square, 40 ms plus a 200 ms decay), Pluck (6 ms attack, 250 ms decay, 25 % pulse), Bell (two triangle voices, the second 0.7 % higher, 1 s decay), Pad (140 ms attack, about 0.7 s of +-0.8 % vibrato, 400 ms release).
+  - **Voices:** single-voice instruments alternate between the two voices, so a new note takes the older one and the tail of the previous one keeps sounding. The Bell takes both.
+  - **LEDs:** both show the hue of the note (15 steps round the wheel, C5 red) at the brightness of the loudest voice's envelope, through gamma. At rest they are dark.
+  - **Power:** every note keeps the audio output awake for 3 s, so a run of notes has no wake-up delay. This costs the carrier current (estimated 7 to 10 mA) while playing and for 3 s after.
+  - **Not yet auditionable:** the WAV renderer only plays absolute sounds, so the instruments cannot be rendered on the Mac yet.
+  - **Selection mode:** after choosing the program again, the pot plays nothing until it is moved.
 
 ### Program 4: Safe cracker
 

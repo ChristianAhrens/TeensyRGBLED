@@ -7,6 +7,7 @@
 #include "ColourStudio.h"
 #include "Dice.h"
 #include "SafeCracker.h"
+#include "Synth.h"
 
 #include "ProgState.h"
 
@@ -34,13 +35,12 @@ static void stubShow(Ctx &c, uint8_t channel)
   }
 
 DEFINE_STUB(1)
-DEFINE_STUB(2)
 
 // Program 1 to 6 = channels LED 1 R, G, B and LED 2 R, G, B.
 const Program kPrograms[kProgramCount] = {
   { studioStart, studioPause, studioResume, studioUpdate },
   { start1, pause1, resume1, update1 },
-  { start2, pause2, resume2, update2 },
+  { synthStart, synthPause, synthResume, synthUpdate },
   { safeStart, safePause, safeResume, safeUpdate },
   { diceStart, dicePause, diceResume, diceUpdate },
   { nightStart, nightPause, nightResume, nightUpdate },

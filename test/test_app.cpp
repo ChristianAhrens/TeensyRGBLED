@@ -85,22 +85,23 @@ void test_app()
     Sim s;
     s.press(100);                                // program 1 is bright now
     s.enterSelection();
-    s.potZone(2);
+    s.potZone(5);                                // Night light
     g_hal.button = true;
     s.run(cfg::kDebounceMs + 5);                 // press-down selects
     CHECK(s.app.mode() == App::CONFIRM);
-    CHECK_EQ(g_hal.pwm[2], 255);
+    CHECK_EQ(g_hal.pwm[5], 255);
     s.run(cfg::kConfirmMs + 5);
     CHECK(s.app.mode() == App::RUN);
-    CHECK_EQ(s.app.currentProgram(), 2);
-    CHECK_EQ(g_hal.pwm[2], cfg::kStubDim);       // started clean
-    CHECK_EQ(s.litChannels(), 1);
+    CHECK_EQ(s.app.currentProgram(), 5);
+    CHECK_EQ(s.litChannels(), 6);                // started clean: Night light lights both LEDs
+    uint8_t lit = g_hal.pwm[0];
+    CHECK(lit > cfg::kStubDim);
     // Holding on for 3 s must not re-enter the selection mode, and the release does nothing.
     s.run(3000);
     CHECK(s.app.mode() == App::RUN);
     g_hal.button = false;
     s.run(100);
-    CHECK_EQ(g_hal.pwm[2], cfg::kStubDim);
+    CHECK_EQ(g_hal.pwm[0], lit);
   }
   // Selecting the running program resumes it with its state intact.
   {

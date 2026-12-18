@@ -18,7 +18,9 @@ class Audio {
 
   // Play a sound on a voice. After a long pause the sound starts as soon as
   // the soft start is done (about 120 ms), otherwise at once.
-  void play(uint8_t voice, const SoundStep *steps, uint8_t count, unsigned long now);
+  // baseHz: see AudioCore::play (step frequencies as per-mille of a note).
+  void play(uint8_t voice, const SoundStep *steps, uint8_t count, unsigned long now,
+            uint16_t baseHz = 0);
   void stop(uint8_t voice);
   bool busy(uint8_t voice) const;
   void setGain(uint8_t voice, uint8_t gain) { core_.setGain(voice, gain); }
@@ -37,6 +39,7 @@ class Audio {
   struct Pending {
     const SoundStep *steps;
     uint8_t count;
+    uint16_t base;
   };
   AudioCore core_;
   AudioPower power_;

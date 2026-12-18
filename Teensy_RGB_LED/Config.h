@@ -66,6 +66,10 @@ static const unsigned long kSafeCelebrationMs = 1200; // sweep while the safe op
 static const uint8_t kSafeProgressLevels[4] = { 0, 50, 130, 255 };   // LED 2 after 0..3 numbers, gold
 static const uint32_t kSafeProgressColour = 0xFFB000;
 
+// Synth (docs/design.md, program 3)
+static const uint8_t kSynthNotes = 15;              // major pentatonic over three octaves
+static const uint8_t kSynthDemoNote = 5;            // played when the instrument changes (C6)
+
 // Stub programs (skeleton only)
 static const uint8_t kStubDim = 40;
 static const uint8_t kStubBright = 255;

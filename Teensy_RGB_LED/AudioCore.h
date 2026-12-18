@@ -34,8 +34,12 @@ class AudioCore {
  public:
   AudioCore();
 
-  // Start a sound on a voice (replacing what it was playing).
-  void play(uint8_t voice, const SoundStep *steps, uint8_t count, unsigned long now);
+  // Start a sound on a voice (replacing what it was playing). With baseHz = 0
+  // the step frequencies are in Hz. With a base note they are per-mille of it
+  // (1000 = the note itself, 1006 = 0.6 % higher), so one set of steps serves
+  // every note of an instrument.
+  void play(uint8_t voice, const SoundStep *steps, uint8_t count, unsigned long now,
+            uint16_t baseHz = 0);
   void stop(uint8_t voice);
   bool busy(uint8_t voice) const;
   bool anyBusy() const;
@@ -69,6 +73,7 @@ class AudioCore {
     uint8_t count;
     uint8_t idx;
     uint8_t gain;
+    uint16_t base;         // Hz, 0 = step frequencies are absolute
     bool active;
     uint8_t vol0, vol1;
     uint16_t inc0, inc1;
