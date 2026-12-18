@@ -29,6 +29,13 @@ static const unsigned long kPrepareHoldMs = 1000;    // a press held this long w
 // pot sets the volume. Needs the speaker circuit on pin 9 and LED1_BLUE_PIN = 15.
 // #define AUDIO_BRINGUP
 
+// Night light (docs/design.md, program 6)
+static const unsigned long kNightIdleMs = 20UL * 60UL * 1000UL;   // light stays on this long without input
+static const unsigned long kNightFadeMs = 60UL * 1000UL;          // then it fades out over this long
+static const uint8_t kNightMinLevel = 4;       // dimmest glow (0..255 after gamma), never fully off while lit
+static const uint32_t kNightMoon = 0x867E73;   // MOONLIGHT from the 2017 sketch
+static const uint32_t kNightSun = 0xFFB54C;    // SUNLIGHT from the 2017 sketch
+
 // Stub programs (skeleton only)
 static const uint8_t kStubDim = 40;
 static const uint8_t kStubBright = 255;

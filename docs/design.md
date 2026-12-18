@@ -195,6 +195,7 @@ A calm bedside lamp. It is silent.
 - **Fade-out (decided):** after 20 minutes without input, the brightness fades to off over about one minute. The 20 minutes are a constant in the code. Any short press or a real pot movement restores the light at the pot's brightness. Small ADC noise must not count as a pot movement, so use a movement threshold. Timing uses `unsigned long` milliseconds (20 minutes is 1,200,000 ms, which does not fit in the old 16-bit `int`).
 - **Start state:** moon, at the brightness of the pot's current position.
 - **Long press:** reserved, enters program selection.
+- **Implementation notes:** `NightLight.cpp`. Brightness is the pot value through the gamma table, never below level 4 of 255 (`cfg::kNightMinLevel`), and each colour channel is scaled by it. The idle clock freezes while the selection mode is open. Choosing another program and coming back starts clean (moon, new timer). At the dimmest setting the colour is only roughly right (the smallest channel is 1 of 255), so the glow's tint has to be judged on the real box.
 
 ### Program 2: pattern bank (draft, to tune by ear)
 

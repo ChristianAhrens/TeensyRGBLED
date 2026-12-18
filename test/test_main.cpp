@@ -11,6 +11,7 @@ int main()
   test_color();
   test_app();
   test_audio();
+  test_night();
   printf("%d checks, %d failures\n", g_checks, g_failures);
   return g_failures == 0 ? 0 : 1;
 }

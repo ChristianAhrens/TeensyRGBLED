@@ -27,7 +27,7 @@ class App {
   const Leds &leds() const { return leds_; }
 
  private:
-  Ctx makeCtx(unsigned long now, bool shortPress);
+  Ctx makeCtx(unsigned long now, bool shortPress, bool potMoved = false);
   void enterSelect(unsigned long now);
   void leaveSelect(unsigned long now, uint8_t program);
   void playSound(const SoundRef &sound, unsigned long now);

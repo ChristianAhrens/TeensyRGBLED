@@ -12,6 +12,7 @@ struct Ctx {
   Leds &leds;
   const PotLogic &pot;
   bool shortPress;     // a short press was completed in this loop pass
+  bool potMoved;       // the pot really moved at this loop pass (not just noise)
 };
 
 struct Program {

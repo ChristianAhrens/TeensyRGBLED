@@ -16,6 +16,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 - Sound engine core with host tests (`AudioCore`, `AudioPower`, `Audio`, `Sounds`), and a host tool that renders the sounds to WAV files (`tools/`).
 - AVR glue for the sound engine (`Audio_avr.cpp`, `AudioDriver`), enabled only once LED 1 blue is off pin 9, tested against stub registers, plus an optional audio bring-up mode.
 - Selection sounds, entry chirp and confirm blip are wired into the app. The audio output is woken after a press is held for 1 s.
+- Night light (program 6): pot brightness with a dim floor, moon and sun colours on both LEDs, 20 minute idle timer with a one minute fade-out. Host-tested, not yet run on the box.
 
 ### Changed
 - **Firmware rewritten as a skeleton** (button, pot, LEDs, mode manager, selection mode, placeholder programs), replacing the 2017 sketch. Host tests in `test/`.

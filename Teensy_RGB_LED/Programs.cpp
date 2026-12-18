@@ -3,16 +3,14 @@
 // The six real programs (docs/design.md) replace these one by one.
 #include "Program.h"
 #include "Config.h"
+#include "NightLight.h"
+
+#include "ProgState.h"
 
 // Only one program's state exists at a time: a different program always
 // starts clean, so a union saves RAM (see docs/architecture.md).
-struct StubState {
-  bool bright;
-};
-union ProgState {
-  StubState stub;
-};
-static ProgState g_state;
+ProgState g_progState;
+#define g_state g_progState
 
 static void stubShow(Ctx &c, uint8_t channel)
 {
@@ -37,7 +35,6 @@ DEFINE_STUB(1)
 DEFINE_STUB(2)
 DEFINE_STUB(3)
 DEFINE_STUB(4)
-DEFINE_STUB(5)
 
 // Program 1 to 6 = channels LED 1 R, G, B and LED 2 R, G, B.
 const Program kPrograms[kProgramCount] = {
@@ -46,5 +43,5 @@ const Program kPrograms[kProgramCount] = {
   { start2, pause2, resume2, update2 },
   { start3, pause3, resume3, update3 },
   { start4, pause4, resume4, update4 },
-  { start5, pause5, resume5, update5 },
+  { nightStart, nightPause, nightResume, nightUpdate },
 };

@@ -50,6 +50,7 @@ void test_button();
 void test_pot();
 void test_color();
 void test_app();
+void test_night();
 void test_audio();
 
 #endif

@@ -16,9 +16,9 @@ void App::playSound(const SoundRef &sound, unsigned long now)
   if (audio_) audio_->play(0, sound.steps, sound.count, now);
 }
 
-Ctx App::makeCtx(unsigned long now, bool shortPress)
+Ctx App::makeCtx(unsigned long now, bool shortPress, bool potMoved)
 {
-  Ctx c = { now, leds_, pot_, shortPress };
+  Ctx c = { now, leds_, pot_, shortPress, potMoved };
   return c;
 }
 
@@ -90,7 +90,7 @@ void App::update(unsigned long now)
         modeSince_ = now;
         leds_.clear();
       } else {
-        Ctx c = makeCtx(now, ev.shortPress);
+        Ctx c = makeCtx(now, ev.shortPress, potMoved);
         kPrograms[current_].update(c);
       }
       break;
