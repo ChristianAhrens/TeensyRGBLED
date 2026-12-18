@@ -16,6 +16,7 @@ int main()
   test_dice();
   test_safe();
   test_synth();
+  test_rhythm();
   printf("%d checks, %d failures\n", g_checks, g_failures);
   return g_failures == 0 ? 0 : 1;
 }

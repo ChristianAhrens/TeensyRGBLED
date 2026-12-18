@@ -260,6 +260,14 @@ Both banks are starting ideas, written with the aim that overlaid pairs work mus
 - **LEDs:** pattern A flashes LED 1 and pattern B flashes LED 2, each in its own colour. Starting idea: warm orange for A, cool cyan for B, to be tuned on the box. The editing-state hints (brightness, flash shape) from the program 2 spec above apply on top of this.
 - **Timing:** the step clock must not drift. Use `unsigned long` timestamps and advance the next-step time by exactly one step each time (`next += 150`), not "now + 150".
 - **Start state:** both zones at a mid-density preset, for example bank A zone 3 and bank B zone 2, with both volumes at a middle value, so the first listen sounds like a rhythm.
+- **Implementation notes:** `Rhythm.cpp`, all values untuned starting points in `Config.h`.
+  - **Start:** state 1 (pattern A), the presets above, volume level 180 of 255. The pot edits nothing until it is moved, so the first listen is the default rhythm. The first step comes 200 ms after the start so the audio output is awake.
+  - **Drums:** pattern A is the existing kick sound (falling triangle sweep) on voice 0, pattern B the existing noise tick on voice 1. Both are untuned, and the tick is very short.
+  - **Volume:** the pot gives a level of 0 to 255, squared into the voice gain (`level * level / 255`), so the lower half is not nearly as loud as the upper half. Volume A is the gain of voice 0 and volume B of voice 1. The gains go back to full while the selection mode is open (its sounds use the same voices) and are restored on return.
+  - **Step clock:** a 16th note is 150 ms and the next step time advances by exactly 150 ms, which a test checks over 8 minutes with a slow loop. While the selection mode is open the beat stands still.
+  - **LEDs:** pattern A flashes LED 1 orange, pattern B LED 2 cyan, each flash decaying linearly. An ordinary flash peaks at 110 of 255 and lasts 110 ms. **The edited pattern** flashes at 255 and lasts 220 ms. **In a volume state** the edited LED keeps a steady glow of 20 and its flash peak follows the volume (60 to 255).
+  - **Power:** every hit keeps the audio output awake for 3 s, so no hit is late. With both patterns on preset 0 the output goes quiet.
+  - **After the selection mode:** the pot edits nothing until it is moved again. Choosing another program and coming back starts from the defaults.
 
 ## Sound engine finding: volume and two voices
 

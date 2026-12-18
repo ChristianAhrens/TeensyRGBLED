@@ -70,9 +70,21 @@ static const uint32_t kSafeProgressColour = 0xFFB000;
 static const uint8_t kSynthNotes = 15;              // major pentatonic over three octaves
 static const uint8_t kSynthDemoNote = 5;            // played when the instrument changes (C6)
 
-// Stub programs (skeleton only)
-static const uint8_t kStubDim = 40;
-static const uint8_t kStubBright = 255;
+// Rhythm machine (docs/design.md, program 2)
+static const unsigned long kRhythmStepMs = 150;        // a 16th note at 100 BPM
+static const uint8_t kRhythmSteps = 16;
+static const unsigned long kRhythmStartDelayMs = 200;  // before the first step, so the audio output is awake
+static const uint8_t kRhythmZones = 8;                 // presets per bank
+static const uint8_t kRhythmDefaultZoneA = 3;
+static const uint8_t kRhythmDefaultZoneB = 2;
+static const uint8_t kRhythmDefaultLevel = 180;        // volume on the pot's scale (0..255), squared into a gain
+static const uint16_t kRhythmHueA = 128;               // orange on the hue wheel, as Colour studio's LED 1
+static const uint16_t kRhythmHueB = 768;               // cyan
+static const uint8_t kRhythmFlashPeak = 110;           // an ordinary hit flash (pot scale, before gamma)
+static const unsigned long kRhythmFlashMs = 110;
+static const uint8_t kRhythmEditPeak = 255;            // the edited pattern flashes brighter ...
+static const unsigned long kRhythmEditMs = 220;        // ... and for longer
+static const uint8_t kRhythmGlow = 20;                 // steady glow of an LED whose volume is being edited
 
 }  // namespace cfg
 

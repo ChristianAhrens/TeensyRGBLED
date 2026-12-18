@@ -5,10 +5,6 @@
 
 #include <stdint.h>
 
-struct StubState {
-  bool bright;
-};
-
 struct NightState {
   bool sun;                  // false = moonlight, true = sunlight
   unsigned long lastInput;   // last short press or pot movement
@@ -52,12 +48,23 @@ struct SynthState {
   bool armed;                // the pot has moved since the program (re)started or resumed
 };
 
+struct RhythmState {
+  uint8_t state;             // 0 pattern A, 1 pattern B, 2 volume A, 3 volume B
+  uint8_t zone[2];           // preset 0..7 of pattern A and B
+  uint8_t level[2];          // volume on the pot's scale 0..255
+  uint8_t step;              // next step to play, 0..15
+  bool armed;                // the pot has moved since the program (re)started or resumed
+  unsigned long nextStep;    // when that step is due
+  unsigned long lastHit[2];  // when each pattern last sounded, for the flash
+  unsigned long pausedAt;    // when the selection mode opened
+};
+
 union ProgState {
+  RhythmState rhythm;
   SynthState synth;
   SafeState safe;
   DiceState dice;
   StudioState studio;
-  StubState stub;
   NightState night;
 };
 

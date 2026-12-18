@@ -8,7 +8,7 @@
 struct Sim {
   Audio audio;
   App app;
-  Sim() : app(&audio) { mockReset(); g_hal.pot = 85; app.begin(g_hal.millis, 1); }   // program 2 is still a placeholder: the tests use its dim/bright stub
+  Sim() : app(&audio) { mockReset(); g_hal.pot = 600; app.begin(g_hal.millis, 5); }   // Night light: a steady lamp with a short-press state
   void run(unsigned long ms) {
     for (unsigned long i = 0; i < ms; i++) {
       g_hal.millis++;
@@ -25,6 +25,8 @@ struct Sim {
     g_hal.button = false;
     run(cfg::kEntryCueMs + 60);
   }
+  // Night light shows moonlight (green about 94 % of red) or sunlight (about 71 %).
+  bool isSun() { return g_hal.pwm[1] * 100 < g_hal.pwm[0] * 80; }
   int litChannels() {
     int n = 0;
     for (int i = 0; i < 6; i++) if (g_hal.pwm[i]) n++;
@@ -34,21 +36,21 @@ struct Sim {
 
 void test_app()
 {
-  // Start on a placeholder program: its channel glows dimly, nothing else is lit.
+  // The tests start on Night light: both LEDs show moonlight.
   {
     Sim s;
     CHECK(s.app.mode() == App::RUN);
-    CHECK_EQ(s.app.currentProgram(), 1);
-    CHECK_EQ(g_hal.pwm[1], cfg::kStubDim);
-    CHECK_EQ(s.litChannels(), 1);
+    CHECK_EQ(s.app.currentProgram(), 5);
+    CHECK_EQ(s.litChannels(), 6);
+    CHECK(!s.isSun());
   }
-  // A short press reaches the program: dim <-> bright.
+  // A short press reaches the program: moon <-> sun.
   {
     Sim s;
     s.press(100);
-    CHECK_EQ(g_hal.pwm[1], cfg::kStubBright);
+    CHECK(s.isSun());
     s.press(100);
-    CHECK_EQ(g_hal.pwm[1], cfg::kStubDim);
+    CHECK(!s.isSun());
   }
   // Long press: the entry sweep lights one channel at a time, then the selection mode starts.
   {
@@ -83,19 +85,19 @@ void test_app()
   // Selecting a different program: flash, then a clean start of that program.
   {
     Sim s;
-    s.press(100);                                // program 1 is bright now
+    s.press(100);                                // sunlight now
     s.enterSelection();
-    s.potZone(5);                                // Night light
+    s.potZone(0);                                // Colour studio
     g_hal.button = true;
     s.run(cfg::kDebounceMs + 5);                 // press-down selects
     CHECK(s.app.mode() == App::CONFIRM);
-    CHECK_EQ(g_hal.pwm[5], 255);
+    CHECK_EQ(g_hal.pwm[0], 255);
     s.run(cfg::kConfirmMs + 5);
     CHECK(s.app.mode() == App::RUN);
-    CHECK_EQ(s.app.currentProgram(), 5);
-    CHECK_EQ(s.litChannels(), 6);                // started clean: Night light lights both LEDs
+    CHECK_EQ(s.app.currentProgram(), 0);
+    CHECK_EQ(s.litChannels(), 4);                // started clean: Colour studio's orange and cyan
     uint8_t lit = g_hal.pwm[0];
-    CHECK(lit > cfg::kStubDim);
+    CHECK(lit > 0);
     // Holding on for 3 s must not re-enter the selection mode, and the release does nothing.
     s.run(3000);
     CHECK(s.app.mode() == App::RUN);
@@ -106,17 +108,17 @@ void test_app()
   // Selecting the running program resumes it with its state intact.
   {
     Sim s;
-    s.press(100);                                // bright
-    CHECK_EQ(g_hal.pwm[1], cfg::kStubBright);
+    s.press(100);                                // sunlight
+    CHECK(s.isSun());
     s.enterSelection();
-    s.potZone(1);
+    s.potZone(5);
     g_hal.button = true;
     s.run(cfg::kDebounceMs + 5 + cfg::kConfirmMs + 5);
     g_hal.button = false;
     s.run(60);
     CHECK(s.app.mode() == App::RUN);
-    CHECK_EQ(s.app.currentProgram(), 1);
-    CHECK_EQ(g_hal.pwm[1], cfg::kStubBright);
+    CHECK_EQ(s.app.currentProgram(), 5);
+    CHECK(s.isSun());
   }
   // Timeout: after 30 s without input the previous program resumes.
   {
@@ -128,9 +130,9 @@ void test_app()
     CHECK(s.app.mode() == App::SELECT);
     s.run(2000);
     CHECK(s.app.mode() == App::RUN);
-    CHECK_EQ(s.app.currentProgram(), 1);
-    CHECK_EQ(g_hal.pwm[1], cfg::kStubBright);
-    CHECK_EQ(s.litChannels(), 1);
+    CHECK_EQ(s.app.currentProgram(), 5);
+    CHECK(s.isSun());
+    CHECK_EQ(s.litChannels(), 6);
   }
   // A real pot movement restarts the timeout, noise does not.
   {

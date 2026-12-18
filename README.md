@@ -33,12 +33,12 @@ There is a single line of development, `master`, and it is a construction site. 
 |------|-------|
 | Concept and program design | **Done** in [docs/design.md](docs/design.md). Timings, tones and colours are starting values that need tuning on the real box. |
 | Firmware architecture | **Planned** in [docs/architecture.md](docs/architecture.md). |
-| Firmware skeleton | **Written and unit-tested on the host** (button, knob, LEDs, mode manager, selection mode, six placeholder programs). Not yet compiled for the Teensy in the Arduino IDE, and not yet run on the box. |
-| The six real programs | **5 of 6 written:** Night light, Colour studio, Dice, Safe cracker and Synth (host-tested, not yet run on the box). Only the Rhythm machine is still a placeholder. |
+| Firmware skeleton | **Written and unit-tested on the host** (button, knob, LEDs, mode manager, selection mode). Not yet compiled for the Teensy in the Arduino IDE, and not yet run on the box. |
+| The six real programs | **All 6 written:** Colour studio, Rhythm machine, Synth, Safe cracker, Dice and Night light (host-tested, not yet run on the box). All timings, sounds and colours are untuned starting values. |
 | Sound engine | **Core written and unit-tested on the host** (voices, sound player, power state, six selection sounds as untuned starting values). You can already listen to the sounds on a computer, see [docs/building.md](docs/building.md). The timer and interrupt code for pin 9 is written and tested against stub registers, but not yet compiled for the Teensy, and it only switches on after the LED 1 blue rewiring. Nothing has been heard on the real speaker. |
 | Hardware changes | **Not done yet.** Move LED 1 blue to pin 15, add the potentiometer and the speaker, see below. |
 
-What the box does **today** is limited to the skeleton: program 1 runs on power-up, each placeholder program dimly lights its own colour channel, a short press toggles dim and bright, and the long press opens the selection mode with its pulsing menu. There is no sound and none of the real programs yet.
+What the box does **today**, once this firmware is flashed, is limited by the hardware: the programs and the selection menu run, but without the potentiometer (pin 21) there is no input to speak of, and the sound engine stays switched off until LED 1 blue has moved to pin 15 and the speaker is connected. None of it has been run on the box yet.
 
 The 2017 firmware (a handful of random light shows and a party mode) is gone from the code, but it is described in [docs/firmware.md](docs/firmware.md) and remains in the git history.
 

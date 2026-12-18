@@ -21,6 +21,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 - Dice (program 5): pot picks 2 to 6 sides, a short press rolls a slowing light over the colour channels, with ticks and a jingle for the winner. New shared `Random` generator, seeded at the first press. Six dice jingles added to the sound list. Host-tested, not yet run on the box.
 - Safe cracker (program 4): hidden combination of three pot positions, hot-cold hint LED, speeding ticks, soft "nope", progress LED and an opening celebration. Three sounds added (found, nope, fanfare), and `Random::below16`. Host-tested, not yet run on the box.
 - Synth (program 3): the pot is a 15-note pentatonic keyboard, a short press changes between four instruments (Beep, Pluck, Bell, Pad), and both LEDs follow the note's hue and envelope. The sound engine can play steps as per-mille of a base note. Host-tested, not yet run on the box.
+- Rhythm machine (program 2): two 16-step patterns from preset banks at 100 BPM, per-pattern volume, orange and cyan hit flashes with edit hints. All six programs are now real; the placeholder programs and their constants are removed. `AudioCore::gain()` getter for tests. Host-tested, not yet run on the box.
 
 ### Changed
 - **Firmware rewritten as a skeleton** (button, pot, LEDs, mode manager, selection mode, placeholder programs), replacing the 2017 sketch. Host tests in `test/`.
