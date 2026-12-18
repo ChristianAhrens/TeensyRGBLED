@@ -66,7 +66,7 @@ For the open questions and the work packages see the [roadmap](docs/roadmap.md).
 | Pushbutton | Pin 6, to GND, internal pull-up |
 | Battery pack and power switch | The switch cuts the Teensy off from the batteries |
 | Metal case | Very sturdy |
-| **Planned:** potentiometer | Wiper on pin 21 (`A0`) |
+| **Planned:** potentiometer | Linear, wiper on pin 21 (`A0`), with 100 nF to GND on the wiper, see [docs/hardware.md](docs/hardware.md) |
 | **Planned:** 8 Ω micro speaker | 0.7 inch, on pin 9, driven directly through a resistor and a DC-blocking capacitor |
 
 Pins in the box today: LED 1 R / G / B on 4 / 5 / 9, LED 2 R / G / B on 10 / 12 / 14, button on 6.

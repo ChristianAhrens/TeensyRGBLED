@@ -34,7 +34,7 @@ Please measure or photograph these and fill them in.
 | Change | Detail |
 |--------|--------|
 | **Move LED 1 blue from pin 9 to pin 15** | Resolder one wire. Pin 15 is on Timer 1 and `tone()` uses Timer 3, so sound no longer disturbs the LEDs. Update `g_ledPin1B` in the sketch at the same time. |
-| **Add potentiometer** | Wiper to pin 21 (`A0`), outer legs to Vcc and GND. |
+| **Add potentiometer** | **Linear** taper, wiper to pin 21 (`A0`), outer legs to Vcc and GND, plus a 100 nF capacitor from the wiper to GND. See [Potentiometer](#potentiometer-decided). |
 | **Add speaker** | 8 ohm micro speaker (0.7 inch, about 18 mm) on **pin 9** (OC3A, freed by moving LED 1 blue), driven by a custom Timer 3 PWM audio engine rather than `tone()`. **Direct drive** with a series resistor and a DC-blocking capacitor, no driver stage. See [Speaker circuit](#speaker-circuit-decided-direct-drive) and [design.md](design.md). |
 
 The battery supply is considered finished: it supplies fixed power and needs no further work.
@@ -123,6 +123,58 @@ These assume 5 V, a 2.5 V swing around the mean, the 8 ohm speaker resistance on
 - **Pops:** the capacitor charges and discharges when sound starts and stops. Ramp the duty cycle smoothly from and to 50 % at the start and end of each sound. When the output is idle for a long time (Night light), set pin 9 to an input (high impedance), so no current flows.
 - **Upgrade path, only if it is too quiet:** a single NPN transistor stage or a small amplifier module. Not planned.
 - The case is metal, so the speaker needs a hole or a grille in front of it, or the sound is muffled. Where it goes is still open.
+
+## Potentiometer (decided)
+
+**Taper: linear.** Every program assumes the knob position maps evenly onto its value (15 equal Synth zones, a linear hue sweep, a fixed-width Safe cracker window, equal Dice and Rhythm zones). A logarithmic (audio) taper puts the wiper at only about 10 to 20 % of the voltage at mid-rotation, so half the travel would be squeezed into a small part of the range. A linear pot is marked **B** (for example B250K), an audio taper **A**. If the marking is worn off, measure with a multimeter at mid-rotation: a linear pot reads about half the total on each side.
+
+**Value: 250 kOhm linear** is the one on hand and good enough. It is above the usual advice, which is the main thing to watch:
+
+- The ATmega32U4 datasheet (ADC section, Analog Input Circuitry) says the ADC is optimised for sources of about **10 kOhm or less**. The wiper of a 250 kOhm pot is up to about 62 kOhm at mid-rotation (a quarter of the total), so readings may be noisier or slower than with a 10 kOhm pot. This is a risk to measure, not a known problem, since only one channel is used.
+- **Fix to try first: a 100 nF capacitor from the wiper to GND**, close to the Teensy, with short wires. It smooths the reading and gives the ADC's sampling capacitor a reservoir. At 62 kOhm the time constant is about 6 ms, which is fast enough for a knob. A ceramic 100 nF (marked `104`, see below) rated 10 V or more is right. Polarity does not matter.
+- The standing current through the pot is about 20 microamps at 5 V, which is negligible.
+- A 10 kOhm to 50 kOhm linear pot would be better still, if one turns up. The 500 kOhm and 250 kOhm logarithmic ones on hand are not suitable.
+
+**Wiring:** outer legs to the Teensy's Vcc and GND, wiper to **pin 21**. If clockwise turns the value down, swap the two outer legs. The ADC reference is the supply rail, so a pot wired between that same rail and GND reads the same fraction of full scale whatever the battery voltage. Not verified: that the Teensy 2.0 ties AVCC to Vcc on the board (the schematic from PJRC would show it).
+
+**Checks after soldering** (no sound needed):
+
+1. Switch on `DEBUG_SERIAL` and watch the pot value at rest with a hand off the knob. It should be steady within a few counts of 1023.
+2. Turn the knob slowly end to end: the value should rise smoothly from about 0 to about 1023, with no jumps or dropouts (a jump means a bad contact).
+3. If the value flickers by more than about 4 counts at rest, fit the 100 nF capacitor, then shorten the wires, and only then raise `kPotMoveThreshold` (now 8) and `kPotHysteresis` (now 16) in `Config.h`. Noise there would retrigger Synth notes and wake the Night light.
+4. Repeat the check with the speaker playing, because the audio interrupt and the PWM carrier can add noise to the reading.
+
+## Reading capacitor markings
+
+Small capacitors are marked in a few standard ways. Work out which kind you have first.
+
+| Look | Kind | How to read it |
+|------|------|----------------|
+| Yellow, orange or brown **drop** with two legs, no polarity mark | Ceramic (dipped multilayer) | A **three-digit code**, below |
+| **Blue** drop, or a flat disc, small | Ceramic disc | The same three-digit code |
+| Drop in yellow, orange or black with a **+ sign** and a value like `4.7  35V` | Tantalum | The value is printed in microfarads. **Polarised**, and does not like reversed voltage |
+| **Metal can**, one leg marked by a stripe or a short leg | Aluminium electrolytic | The value is printed, for example `220 uF 16V`. The stripe marks the **negative** leg. Polarised |
+| Small rectangular box in green, red or yellow | Film | Often a three-digit code or `0.1` / `100n` |
+
+**Three-digit code** (picofarads): the first two digits, then that many zeros. Reading it:
+
+| Marking | Value |
+|---------|-------|
+| `101` | 100 pF |
+| `103` | 10 nF (0.01 uF) |
+| `104` | **100 nF (0.1 uF)**, the one wanted for the pot |
+| `224` | 220 nF |
+| `473` | 47 nF |
+| `474` | 470 nF |
+| `105` | 1 uF |
+
+Examples: `104` is 10 followed by four zeros, which is 100,000 pF = 100 nF. A full marking such as `104K X7R 50` reads: 100 nF, tolerance 10 % (`K`), dielectric type X7R (stable with temperature, a good choice), rated 50 V. The owner's blue ceramic carries exactly this marking and is the pot capacitor. A **letter after the code** is the tolerance (`J` 5 %, `K` 10 %, `M` 20 %) and a **number with V** is the voltage rating. Other ways to write the same value: `0.1` or `.1` (microfarads), `100n` or `n10` (nanofarads), `1u0` (microfarads, the letter takes the place of the decimal point).
+
+**For this project:**
+
+- **Pot capacitor:** a ceramic `104` (100 nF), 10 V or more, polarity irrelevant.
+- **Speaker capacitor:** a **polarised electrolytic**, 100 to 220 uF, 10 V or more, with the **+ side toward the resistor and pin 9**. On a can, the stripe is the negative leg and goes to the speaker side. Avoid a tantalum here.
+- If a capacitor has no readable marking, a multimeter with a capacitance range (marked `F` or `-|(-`) will measure it, with the capacitor out of the circuit and, for electrolytics, discharged first.
 
 ## Safety notes
 
