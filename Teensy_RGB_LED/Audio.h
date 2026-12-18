@@ -26,6 +26,11 @@ class Audio {
   // Every loop pass.
   AudioPower::Out update(unsigned long now);
 
+  // The sound a voice is playing or waiting to play, or 0 if it is silent.
+  const SoundStep *playing(uint8_t voice) const;
+  // True when the output is on and sounds start at once (for tests and debugging).
+  bool ready() const { return power_.ready(); }
+
   AudioCore &core() { return core_; }
 
  private:

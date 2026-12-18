@@ -17,6 +17,8 @@ class ButtonLogic {
   // press, produce no events.
   void swallowRelease();
   bool isDown() const { return stable_; }
+  // How long the button has been held (debounced), 0 if it is not down.
+  unsigned long heldMs(unsigned long now) const { return stable_ ? now - pressStart_ : 0; }
 
  private:
   bool raw_;

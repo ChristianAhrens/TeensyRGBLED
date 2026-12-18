@@ -123,6 +123,13 @@ The interrupt handler itself only counts overflows, calls `AudioCore::renderSamp
 - **Unit tests** (`make -C test`): frequency accuracy of each waveform (count zero crossings at 15.625 kHz), the output range for two voices at full volume (never outside 0 to 510), step timing and slides, end of a sound leaving silence, the volume gain, and the whole `AudioPower` state machine including the soft-start timing.
 - **WAV renderer (decided, done):** `make -C tools sounds` (or `sounds-speaker` for the small-speaker preview), then for example `afplay tools/build/sounds/all.wav`. It is a small host program that renders sounds with the same `AudioCore` code into a 16-bit WAV file at 15.625 kHz, so they can be auditioned on the Mac (for example with `afplay`). Optionally it applies a **rough small-speaker imitation**, a high-pass filter around a few hundred Hz, because a 0.7 inch speaker loses the bass. It does **not** model the carrier, the resistor and capacitor, or the actual speaker's response, so it is a design aid, not a replacement for listening on the real speaker.
 
+## Wiring into the app
+
+- **Entry:** a press held for 1 s calls `Audio::prepare()` (`cfg::kPrepareHoldMs`), so the output is warm when the entry chirp starts at 2 s. Short presses never wake the output, which keeps the silent Night light silent. On the long press the programs' sounds are stopped and the chirp plays.
+- **Selection mode:** the zone's selection sound plays when the pot enters the zone and repeats every 2 s (`cfg::kSelectRepeatMs`). The LED pulse restarts with each sound.
+- **Choosing:** the confirm blip plays and the selection sound stops. Leaving by the 30 s timeout plays the same blip once.
+- **Tested** on the host with the real `App` and `Audio` (`test_app.cpp`). Without an audio object (`App(0)`) the app behaves silently as before.
+
 ## The AVR glue
 
 - **Enabled only after the rewiring.** `pins.h` defines `AUDIO_ENABLED` as 0 while `LED1_BLUE_PIN` is 9, because pin 9 is then still an LED on Timer 3. In that case every `audiohw_*` function is an empty stub and no Timer 3 register is touched, so flashing the firmware leaves the box as it is today. Change `LED1_BLUE_PIN` to 15 after the resolder and the engine is live.

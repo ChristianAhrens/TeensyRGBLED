@@ -2,11 +2,18 @@
 #include "Hal.h"
 #include "Config.h"
 #include "Color.h"
+#include "Sounds.h"
 
-App::App()
+App::App(Audio *audio)
   : mode_(RUN), current_(0), zone_(PotLogic::kNoZone), chosen_(0),
-    modeSince_(0), lastActivity_(0), lastPotRead_(0)
+    modeSince_(0), lastActivity_(0), lastPotRead_(0), soundStart_(0),
+    prepared_(false), audio_(audio)
 {
+}
+
+void App::playSound(const SoundRef &sound, unsigned long now)
+{
+  if (audio_) audio_->play(0, sound.steps, sound.count, now);
 }
 
 Ctx App::makeCtx(unsigned long now, bool shortPress)
@@ -33,6 +40,7 @@ void App::enterSelect(unsigned long now)
   mode_ = SELECT;
   modeSince_ = now;
   lastActivity_ = now;
+  soundStart_ = now;
   leds_.clear();
 }
 
@@ -61,9 +69,23 @@ void App::update(unsigned long now)
 
   switch (mode_) {
     case RUN: {
+      // Wake the audio output while a press is held, so that the chirp at the
+      // 2 s mark starts without delay. Short presses never wake it.
+      if (!button_.isDown()) {
+        prepared_ = false;
+      } else if (audio_ && !prepared_ && button_.heldMs(now) >= cfg::kPrepareHoldMs) {
+        audio_->prepare(now);
+        prepared_ = true;
+      }
+
       if (ev.longPress) {
         Ctx c = makeCtx(now, false);
         kPrograms[current_].pause(c);
+        if (audio_) {
+          audio_->stop(0);
+          audio_->stop(1);
+        }
+        playSound(kSoundEntryChirp, now);
         mode_ = ENTRY;
         modeSince_ = now;
         leds_.clear();
@@ -87,7 +109,9 @@ void App::update(unsigned long now)
     }
 
     case SELECT: {
-      zone_ = pot_.zone(kProgramCount, zone_);
+      uint8_t zone = pot_.zone(kProgramCount, zone_);
+      bool zoneChanged = zone != zone_;
+      zone_ = zone;
       if (potMoved || ev.pressDown) lastActivity_ = now;
 
       if (ev.pressDown) {
@@ -97,12 +121,22 @@ void App::update(unsigned long now)
         modeSince_ = now;
         leds_.clear();
         leds_.set(chosen_, 255);
+        if (audio_) audio_->stop(0);
+        playSound(kSoundConfirm, now);
       } else if (now - lastActivity_ >= cfg::kSelectTimeoutMs) {
+        if (audio_) audio_->stop(0);
+        playSound(kSoundConfirm, now);     // the short cue for leaving without a choice
         leaveSelect(now, current_);
       } else {
+        // The zone's sound plays when the zone is entered and repeats every 2 s.
+        // The pulse restarts with the sound, so that sight and hearing stay in time.
+        if (zoneChanged || now - soundStart_ >= cfg::kSelectRepeatMs) {
+          soundStart_ = now;
+          playSound(kSelectionSounds[zone_], now);
+        }
         // Soft pulse of the highlighted channel, about 2 Hz, triangle wave.
         unsigned long half = cfg::kPulsePeriodMs / 2;
-        unsigned long phase = (now - modeSince_) % cfg::kPulsePeriodMs;
+        unsigned long phase = (now - soundStart_) % cfg::kPulsePeriodMs;
         unsigned long tri = phase < half ? phase : cfg::kPulsePeriodMs - phase;
         uint8_t level = (uint8_t)(tri * 255 / half);
         leds_.clear();

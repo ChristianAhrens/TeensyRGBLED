@@ -8,12 +8,15 @@
 #include "Pot.h"
 #include "Leds.h"
 #include "Program.h"
+#include "Audio.h"
+#include "Sounds.h"
 
 class App {
  public:
   enum Mode { RUN, ENTRY, SELECT, CONFIRM };
 
-  App();
+  // 'audio' may be 0 (no sound), for example in tests.
+  explicit App(Audio *audio = 0);
   void begin(unsigned long now);     // starts program 1, reads nothing from storage
   void update(unsigned long now);    // call every loop pass
 
@@ -27,6 +30,7 @@ class App {
   Ctx makeCtx(unsigned long now, bool shortPress);
   void enterSelect(unsigned long now);
   void leaveSelect(unsigned long now, uint8_t program);
+  void playSound(const SoundRef &sound, unsigned long now);
 
   Mode mode_;
   uint8_t current_;      // running (or paused) program
@@ -35,6 +39,9 @@ class App {
   unsigned long modeSince_;
   unsigned long lastActivity_;
   unsigned long lastPotRead_;
+  unsigned long soundStart_;   // when the current selection sound (and pulse) started
+  bool prepared_;              // the audio was woken by the current long hold
+  Audio *audio_;
   ButtonLogic button_;
   PotLogic pot_;
   Leds leds_;

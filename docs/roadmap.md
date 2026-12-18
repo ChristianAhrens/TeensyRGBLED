@@ -47,6 +47,7 @@
   - [x] `AudioCore`, `AudioPower` and the `Audio` facade with host tests.
   - [x] The thin AVR glue (`Audio_avr.cpp`, `AudioDriver`) and a bring-up mode. Run against stub registers on a computer only; **not yet compiled with a real AVR compiler or run on the box**.
   - [x] Host WAV renderer for auditioning sounds on the Mac (`make -C tools sounds`).
+  - [x] Selection sounds, entry chirp and confirm blip wired into `App` (host-tested).
   - [ ] Run the bring-up mode on the breadboard and fill in the checklist in [audio-engine.md](audio-engine.md) (current draw, pops, resistor and capacitor values, CPU load).
 - [ ] Program-selection mode with LED channel flash plus a distinct sound per program (the LED part exists in the skeleton).
 - [ ] The six programs, once defined.

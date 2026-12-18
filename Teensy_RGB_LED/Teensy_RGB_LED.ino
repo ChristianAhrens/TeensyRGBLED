@@ -17,8 +17,8 @@
 #include "AudioBringup.h"
 #include "Debug.h"
 
-static App g_app;
 static Audio g_audio;
+static App g_app(&g_audio);
 static AudioDriver g_audioDriver(g_audio);
 
 void setup()

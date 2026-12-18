@@ -40,6 +40,13 @@ bool Audio::busy(uint8_t voice) const
   return pending_[voice].steps != 0 || core_.busy(voice);
 }
 
+const SoundStep *Audio::playing(uint8_t voice) const
+{
+  if (voice >= kAudioVoices) return 0;
+  if (pending_[voice].steps) return pending_[voice].steps;
+  return core_.busy(voice) ? core_.steps(voice) : 0;
+}
+
 AudioPower::Out Audio::update(unsigned long now)
 {
   bool active = core_.anyBusy();

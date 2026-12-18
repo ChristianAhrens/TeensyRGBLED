@@ -21,6 +21,8 @@ static const unsigned long kEntryCueMs = 300;    // light sweep on entry
 static const unsigned long kPulsePeriodMs = 500; // about 2 Hz soft pulse
 static const unsigned long kConfirmMs = 150;     // bright flash on selection
 static const unsigned long kSelectTimeoutMs = 30000;
+static const unsigned long kSelectRepeatMs = 2000;   // a selection sound repeats this often
+static const unsigned long kPrepareHoldMs = 1000;    // a press held this long wakes the audio output
 
 // Audio bring-up mode (see docs/audio-engine.md). Uncomment to replace the
 // normal firmware by a test program: a short press plays the next sound, the

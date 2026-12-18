@@ -51,6 +51,7 @@ class AudioCore {
   // For tests and debugging.
   uint8_t amp(uint8_t voice) const { return v_[voice].amp; }
   uint16_t inc(uint8_t voice) const { return v_[voice].inc; }
+  const SoundStep *steps(uint8_t voice) const { return v_[voice].steps; }
 
   static uint16_t freqToInc(uint16_t hz);
 
