@@ -8,7 +8,7 @@
 struct Sim {
   Audio audio;
   App app;
-  Sim() : app(&audio) { mockReset(); g_hal.pot = 85; app.begin(g_hal.millis); }
+  Sim() : app(&audio) { mockReset(); g_hal.pot = 85; app.begin(g_hal.millis, 1); }   // program 2 is still a placeholder: the tests use its dim/bright stub
   void run(unsigned long ms) {
     for (unsigned long i = 0; i < ms; i++) {
       g_hal.millis++;
@@ -34,21 +34,21 @@ struct Sim {
 
 void test_app()
 {
-  // Power-up: program 1 runs directly, its channel glows dimly, nothing else is lit.
+  // Start on a placeholder program: its channel glows dimly, nothing else is lit.
   {
     Sim s;
     CHECK(s.app.mode() == App::RUN);
-    CHECK_EQ(s.app.currentProgram(), 0);
-    CHECK_EQ(g_hal.pwm[0], cfg::kStubDim);
+    CHECK_EQ(s.app.currentProgram(), 1);
+    CHECK_EQ(g_hal.pwm[1], cfg::kStubDim);
     CHECK_EQ(s.litChannels(), 1);
   }
   // A short press reaches the program: dim <-> bright.
   {
     Sim s;
     s.press(100);
-    CHECK_EQ(g_hal.pwm[0], cfg::kStubBright);
+    CHECK_EQ(g_hal.pwm[1], cfg::kStubBright);
     s.press(100);
-    CHECK_EQ(g_hal.pwm[0], cfg::kStubDim);
+    CHECK_EQ(g_hal.pwm[1], cfg::kStubDim);
   }
   // Long press: the entry sweep lights one channel at a time, then the selection mode starts.
   {
@@ -106,16 +106,16 @@ void test_app()
   {
     Sim s;
     s.press(100);                                // bright
-    CHECK_EQ(g_hal.pwm[0], cfg::kStubBright);
+    CHECK_EQ(g_hal.pwm[1], cfg::kStubBright);
     s.enterSelection();
-    s.potZone(0);
+    s.potZone(1);
     g_hal.button = true;
     s.run(cfg::kDebounceMs + 5 + cfg::kConfirmMs + 5);
     g_hal.button = false;
     s.run(60);
     CHECK(s.app.mode() == App::RUN);
-    CHECK_EQ(s.app.currentProgram(), 0);
-    CHECK_EQ(g_hal.pwm[0], cfg::kStubBright);
+    CHECK_EQ(s.app.currentProgram(), 1);
+    CHECK_EQ(g_hal.pwm[1], cfg::kStubBright);
   }
   // Timeout: after 30 s without input the previous program resumes.
   {
@@ -127,8 +127,8 @@ void test_app()
     CHECK(s.app.mode() == App::SELECT);
     s.run(2000);
     CHECK(s.app.mode() == App::RUN);
-    CHECK_EQ(s.app.currentProgram(), 0);
-    CHECK_EQ(g_hal.pwm[0], cfg::kStubBright);
+    CHECK_EQ(s.app.currentProgram(), 1);
+    CHECK_EQ(g_hal.pwm[1], cfg::kStubBright);
     CHECK_EQ(s.litChannels(), 1);
   }
   // A real pot movement restarts the timeout, noise does not.

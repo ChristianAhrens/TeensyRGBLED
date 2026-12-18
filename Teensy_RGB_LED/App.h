@@ -17,7 +17,7 @@ class App {
 
   // 'audio' may be 0 (no sound), for example in tests.
   explicit App(Audio *audio = 0);
-  void begin(unsigned long now);     // starts program 1, reads nothing from storage
+  void begin(unsigned long now, uint8_t program = 0);   // 'program' is for tests, the box starts on 0     // starts program 1, reads nothing from storage
   void update(unsigned long now);    // call every loop pass
 
   // For tests and debugging.

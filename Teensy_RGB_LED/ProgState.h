@@ -15,7 +15,16 @@ struct NightState {
   unsigned long pausedAt;    // when the selection mode opened
 };
 
+struct StudioState {
+  uint16_t hue[2];           // hue wheel step 0..1535 of LED 1 and LED 2
+  uint8_t level[2];          // brightness on the pot's scale 0..255, before gamma
+  uint8_t step;              // 0..3 = edit colour 1, brightness 1, colour 2, brightness 2; 4 = steady
+  bool armed;                // the pot has moved since the program (re)started or resumed
+  unsigned long flashStart;  // the edit flash starts a cycle here
+};
+
 union ProgState {
+  StudioState studio;
   StubState stub;
   NightState night;
 };

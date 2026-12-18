@@ -109,6 +109,7 @@ The pot paints the two LEDs. A short press steps through five states, then wraps
 - **Defaults (decided):** LED 1 is orange (hue about 30 degrees on the wheel, roughly RGB 255, 128, 0) and LED 2 is cyan (hue 180 degrees, RGB 0, 255, 255), both at about 50 % brightness. "50 %" means the middle of the brightness scale as the pot would give it, through the same gamma curve, not 50 % PWM duty. Both colours are on the pot's hue wheel, so the first edit does not change the character of the colour. The orange and cyan match the rhythm machine's LED colours.
 - Starts in state E (steady) after power-up or entering the program. Settings are **not** saved, so every power-up begins from the same default colours (decided, see the global decisions).
 - No sound is required. A tiny tick on each state change is an option.
+- **Implementation notes:** `ColourStudio.cpp`. Silent for now (no tick). The brightness range has no dim floor: the bottom of the pot is fully dark, and in the edit state the dip of a dark LED is invisible, so judge on the box whether a floor is wanted. The hue is `pot * 1536 / 1024`, so the pot's top end lands just before red, not on it. After the selection mode, the pot does not repaint the edited value until it is moved again, so choosing the same program never changes the colour by accident. The edit flash is anchored to the press.
 
 ### Program 2: Rhythm machine
 

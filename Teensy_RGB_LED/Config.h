@@ -36,6 +36,14 @@ static const uint8_t kNightMinLevel = 4;       // dimmest glow (0..255 after gam
 static const uint32_t kNightMoon = 0x867E73;   // MOONLIGHT from the 2017 sketch
 static const uint32_t kNightSun = 0xFFB54C;    // SUNLIGHT from the 2017 sketch
 
+// Colour studio (docs/design.md, program 1)
+static const unsigned long kStudioFlashPeriodMs = 667;   // about 1.5 Hz
+static const unsigned long kStudioFlashOnMs = 500;       // 75 % of the cycle at full brightness
+static const uint8_t kStudioDipPercent = 20;             // brightness during the dip
+static const uint16_t kStudioHueOrange = 128;            // LED 1 default, hue wheel step (about 30 degrees)
+static const uint16_t kStudioHueCyan = 768;              // LED 2 default (180 degrees)
+static const uint8_t kStudioDefaultLevel = 128;          // middle of the pot's brightness scale, before gamma
+
 // Stub programs (skeleton only)
 static const uint8_t kStubDim = 40;
 static const uint8_t kStubBright = 255;

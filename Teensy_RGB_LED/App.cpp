@@ -22,13 +22,13 @@ Ctx App::makeCtx(unsigned long now, bool shortPress, bool potMoved)
   return c;
 }
 
-void App::begin(unsigned long now)
+void App::begin(unsigned long now, uint8_t program)
 {
   leds_.begin();
   pot_.update(hal_pot_read());
   lastPotRead_ = now;
   mode_ = RUN;
-  current_ = 0;
+  current_ = program < kProgramCount ? program : 0;
   Ctx c = makeCtx(now, false);
   kPrograms[current_].start(c);
   leds_.flush();
