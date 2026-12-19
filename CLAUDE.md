@@ -13,10 +13,10 @@ Battery-powered light toy: Teensy 2.0 (ATmega32U4, 5 V, 16 MHz), 2 RGB LEDs, 1 p
 
 ## Hardware facts (source of truth: `docs/hardware.md`)
 
-- LED 1 R/G/B = pins 4/5/9, LED 2 R/G/B = pins 10/12/14, all PWM via `analogWrite`.
+- LED 1 R/G/B = pins 4/5/15, LED 2 R/G/B = pins 10/12/14, all PWM via `analogWrite`.
 - Button = pin 6, `INPUT_PULLUP`, interrupt on CHANGE.
-- Used pins: 4, 5, 6, 9, 10, 12, 14. Do not reuse them.
-- Decided rewiring (not yet done in the box unless `docs/hardware.md` says so): LED 1 blue moves to pin 15, pot on pin 21, speaker on pin 9 (Timer 3 audio engine, not `tone()`).
+- Used pins: 4, 5, 6, 9 (speaker), 10, 12, 14, 15, 21 (pot). Do not reuse them.
+- Rewiring (done in the box according to the owner, see `docs/hardware.md`): LED 1 blue on pin 15, pot on pin 21, speaker on pin 9 (Timer 3 audio engine, not `tone()`).
 - Verified pin map is in `docs/hardware.md`. Free ADC pins: 16-21. `tone()` uses Timer 3 on this chip, which also drives LED 1 blue on pin 9. The only free PWM pin is 15 (Timer 1).
 
 ## Rules

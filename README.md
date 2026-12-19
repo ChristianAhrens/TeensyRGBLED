@@ -36,9 +36,9 @@ There is a single line of development, `master`, and it is a construction site. 
 | Firmware skeleton | **Written and unit-tested on the host** (button, knob, LEDs, mode manager, selection mode). Not yet compiled for the Teensy in the Arduino IDE, and not yet run on the box. |
 | The six real programs | **All 6 written:** Colour studio, Rhythm machine, Synth, Safe cracker, Dice and Night light (host-tested, not yet run on the box). All timings, sounds and colours are untuned starting values. |
 | Sound engine | **Core written and unit-tested on the host** (voices, sound player, power state, six selection sounds as untuned starting values). You can already listen to the sounds on a computer, see [docs/building.md](docs/building.md). The timer and interrupt code for pin 9 is written and tested against stub registers, but not yet compiled for the Teensy, and it only switches on after the LED 1 blue rewiring. Nothing has been heard on the real speaker. |
-| Hardware changes | **Not done yet.** Move LED 1 blue to pin 15, add the potentiometer and the speaker, see below. |
+| Hardware changes | **Done** (owner's report): LED 1 blue moved to pin 15, potentiometer on pin 21 and speaker on pin 9 added, see below. |
 
-What the box does **today**, once this firmware is flashed, is limited by the hardware: the programs and the selection menu run, but without the potentiometer (pin 21) there is no input to speak of, and the sound engine stays switched off until LED 1 blue has moved to pin 15 and the speaker is connected. None of it has been run on the box yet.
+The firmware has been uploaded to the box, but it is still being brought up: the first run showed that `LED1_BLUE_PIN` had to be changed to 15, which is now the default. Nothing is verified on the box yet beyond that.
 
 The 2017 firmware (a handful of random light shows and a party mode) is gone from the code, but it is described in [docs/firmware.md](docs/firmware.md) and remains in the git history.
 
@@ -69,7 +69,7 @@ For the open questions and the work packages see the [roadmap](docs/roadmap.md).
 | **Planned:** potentiometer | Linear, wiper on pin 21 (`A0`), with 100 nF to GND on the wiper, see [docs/hardware.md](docs/hardware.md) |
 | **Planned:** 8 Ω micro speaker | 0.7 inch, on pin 9, driven directly through a resistor and a DC-blocking capacitor |
 
-Pins in the box today: LED 1 R / G / B on 4 / 5 / 9, LED 2 R / G / B on 10 / 12 / 14, button on 6.
+Pins in the box today: LED 1 R / G / B on 4 / 5 / 15, LED 2 R / G / B on 10 / 12 / 14, button on 6, potentiometer on 21, speaker on 9.
 
 **Planned rewiring:** LED 1 blue moves from pin 9 to pin 15, so that Timer 3 and pin 9 are free for the sound engine. After the resolder, the one line `LED1_BLUE_PIN` in [`Teensy_RGB_LED/pins.h`](Teensy_RGB_LED/pins.h) changes from 9 to 15, which also switches the sound engine on. Wiring, power estimates and open points are in [docs/hardware.md](docs/hardware.md).
 

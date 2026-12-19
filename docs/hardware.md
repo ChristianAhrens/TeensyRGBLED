@@ -16,11 +16,13 @@ Pin numbers are Arduino/Teensy 2.0 pin numbers.
 |----------|-----|-------|
 | LED 1 red | 4 | `analogWrite` (PWM) |
 | LED 1 green | 5 | PWM |
-| LED 1 blue | 9 | PWM |
+| LED 1 blue | 15 | PWM (resoldered from pin 9, set `LED1_BLUE_PIN` in `pins.h`) |
 | LED 2 red | 10 | PWM |
 | LED 2 green | 12 | PWM |
 | LED 2 blue | 14 | PWM |
 | Button | 6 | `INPUT_PULLUP`, switches to GND, interrupt on CHANGE |
+| Potentiometer wiper | 21 (`A0`) | ADC, with 100 nF to GND on the wiper |
+| Speaker | 9 | Timer 3 audio engine, through 2 x 240 ohm in parallel and 20 uF |
 
 **Not documented anywhere yet and to be verified by looking into the box:**
 
@@ -39,7 +41,7 @@ Please measure or photograph these and fill them in.
 
 The battery supply is considered finished: it supplies fixed power and needs no further work.
 
-Until the rewiring is done, the pin table above (LED 1 blue on pin 9) is the real state of the box.
+**Status (owner's report):** the rewiring is done: LED 1 blue is on pin 15, the pot and the speaker circuit are connected, and the firmware has been uploaded. Before `LED1_BLUE_PIN` was changed from 9 to 15 in `pins.h`, the firmware still drove the blue channel on pin 9, so the speaker made a sweeping sound as the pot changed the colour and the blue LED stayed dark. The default is now 15. On a box that still has blue on pin 9, set it back to 9 and the audio engine stays off.
 
 ## Teensy 2.0 pin map (verified)
 
@@ -88,7 +90,7 @@ Options for the conflict (**the owner chose option 1**, see [roadmap](roadmap.md
 2. Leave the wiring and accept that LED 1 blue goes dark during sounds.
 3. Avoid `tone()` and generate sound some other way, such as toggling a pin from the main loop. This costs timing accuracy and fights with the animations.
 
-Not verified: the per-pin current limit of the ATmega32U4 (20 mA is the usual figure; check the datasheet) and the battery voltage in the box. Both matter for the speaker circuit and for the pot (see the roadmap).
+Not verified: the per-pin current limit of the ATmega32U4 (20 mA is the usual figure; check the datasheet) and the real battery voltage in the box (the pack is 3 x 1.5 V, see [Power](#power-and-programming)). Both matter for the speaker circuit and for the pot (see the roadmap).
 
 ## Speaker circuit (decided: direct drive)
 
@@ -99,8 +101,11 @@ pin 9 --[ R ]--(+)||(-)-- speaker -- GND
                C
 ```
 
+- **Built so far (owner):** R is **two 240 ohm resistors in parallel**, which is 120 ohm, and C is a **20 uF** electrolytic. Their effect is calculated below and not measured; compare against a 100 uF on the breadboard first.
 - **R:** about 120 ohm, to be tuned on a breadboard. It limits the pin current. Anything from about 100 to 150 ohm is the range to try.
 - **C:** a DC-blocking electrolytic, about 100 to 220 uF, **positive side toward the resistor and the pin**. Without it, the PWM's average level (about 2.5 V at 50 % duty) would push a constant DC current through the voice coil, wasting battery and heating it.
+- **How small can C be?** The capacitor and the series resistance form a high-pass filter with a corner at 1 / (2 pi x (R + 8 ohm) x C), which is the point where the speaker gets half the power. With R = 120 ohm: 2.2 uF about 565 Hz, 6 uF about 210 Hz, 10 uF about 125 Hz, **20 uF about 62 Hz**, 100 uF about 12 Hz. The speaker has little output below a few hundred hertz anyway and the lowest firmware sounds are the kick (600 down to 250 Hz) and the Safe cracker's "nope" buzz (150 to 110 Hz), so about 10 uF and up should be fine, but this is a calculation, not a measurement. A very large capacitor (for example 2200 uF) is **wrong**: the soft start and discharge phases are timed for 100 to 220 uF, and 2200 uF through 128 ohm would take about a second to settle.
+- **Without a capacitor:** do not. The pin would deliver about 39 mA peaks with 120 ohm, at the datasheet's absolute maximum of 40 mA per pin, and a constant DC current would flow through the voice coil whenever the carrier runs. With 240 ohm alone and no capacitor the peak is about 20 mA, which is acceptable only for a short bench test.
 - **Optional:** a small 100 nF ceramic across the speaker is not needed for sound and is left out until a test shows a need.
 
 **Estimates** (my calculation, not measured):
@@ -176,8 +181,17 @@ Examples: `104` is 10 followed by four zeros, which is 100,000 pF = 100 nF. A fu
 - **Speaker capacitor:** a **polarised electrolytic**, 100 to 220 uF, 10 V or more, with the **+ side toward the resistor and pin 9**. On a can, the stripe is the negative leg and goes to the speaker side. Avoid a tantalum here.
 - If a capacitor has no readable marking, a multimeter with a capacitance range (marked `F` or `-|(-`) will measure it, with the capacitor out of the circuit and, for electrolytics, discharged first.
 
+## Power and programming
+
+- **Battery pack:** 3 x 1.5 V cells in series, so about 4.5 V nominal and about 4.8 V when fresh (the owner's description, not measured). Measure it with a multimeter at the Teensy's Vcc pin, with and without the box running.
+- **Voltage limits (PJRC, from the Atmel datasheet's worst cases):** 4.5 to 5.5 V for 16 MHz, 3.4 to 4.5 V for 8 MHz, and more than 6 V or reversed polarity can damage the board. The pack is therefore at the **lower edge** of the 16 MHz range when fresh and **below it** as the cells drain. The chip often keeps running a little below that, but it is not guaranteed, so expect odd behaviour late in the life of a set of batteries. The speaker estimates in this document assume 5 V, so with about 4.5 V the swing is about 2.25 V and the sound is a little quieter.
+- **USB and batteries are never connected at the same time.** PJRC's page on [external power](https://www.pjrc.com/teensy/external_power.html) says the USB power "should be separated from the external power", by cutting the "5V" pads or by diodes, and the box has neither. The page does not describe the failure; the likely one is USB pushing current into the non-rechargeable cells. **Routine: switch off, plug in USB, upload; unplug USB, then switch on.** With the switch off, USB powers the whole box, including the LEDs, pot and speaker circuit.
+- **If batteries and USB ever need to be connected together** (for example to measure battery current while watching serial output): cut the "5V" pads apart and fit a 1N5817 diode between them (stripe toward the centre pad), and put another 1N5817 in the battery lead with the stripe (cathode) toward the Teensy's Vcc pin. That is PJRC's option #3, and it costs about 0.3 V per diode, which is a lot with a 4.5 V pack. Not planned.
+- **Programming:** Arduino IDE with the board set to Teensy 2.0, USB Type Serial, 16 MHz. A sketch that does not use USB serial cannot be rebooted automatically, so press the small program button on the Teensy when the Teensy Loader asks. It must be reachable through the case.
+- **Measure before trusting** this section: the Vcc under load, and what the voltage does as the batteries age.
+
 ## Safety notes
 
-- Check polarity before connecting the batteries.
-- Don't power the board from the batteries and USB at the same time unless you know that the Teensy 2.0 has the VUSB/VIN isolation you expect. Check the board pads.
+- Check polarity before connecting the batteries. PJRC warns that reversed polarity can damage the board.
+- Never connect the batteries and USB at the same time, see [Power and programming](#power-and-programming).
 - The case is metal. Make sure no bare wire can touch it.

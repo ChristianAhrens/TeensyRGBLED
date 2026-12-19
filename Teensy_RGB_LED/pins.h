@@ -4,12 +4,12 @@
 
 #include <stdint.h>
 
-// LED 1 blue is on pin 9 in the box today. The plan is to resolder it to pin 15,
-// so that Timer 3 (pin 9 = OC3A) is free for the audio engine, see
-// docs/hardware.md. After the resolder, change the 9 below to 15. Pin 9 must
-// not be used for the LED once the audio engine exists.
+// LED 1 blue is on pin 15 (resoldered from pin 9), so that Timer 3 (pin 9 =
+// OC3A) is free for the audio engine and the speaker, see docs/hardware.md.
+// On a box that still has LED 1 blue on pin 9, set this to 9: the audio engine
+// then stays off. Pin 9 must not drive the LED while the audio engine runs.
 #ifndef LED1_BLUE_PIN
-#define LED1_BLUE_PIN 9
+#define LED1_BLUE_PIN 15
 #endif
 
 // The audio engine owns Timer 3 and pin 9 (OC3A). It is only enabled once LED 1
