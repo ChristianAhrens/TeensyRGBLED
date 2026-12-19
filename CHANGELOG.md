@@ -26,6 +26,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 - Hardware notes: the potentiometer must be linear (B taper), the 250 kOhm linear one is good enough, with a 100 nF capacitor from the wiper to GND to try first against ADC noise, and checks after soldering. A short guide to reading capacitor markings for the pot and speaker capacitors.
 - Hardware notes: power and programming (3 x 1.5 V pack, 4.5 to 5.5 V needed for 16 MHz, never USB and batteries together, PJRC's diode option, upload routine), the speaker parts built so far (2 x 240 ohm in parallel, 20 uF) and how small the capacitor can be.
 - `LED1_BLUE_PIN` now defaults to 15 in `pins.h`, matching the resoldered box (it was 9, which made the speaker sweep with the pot and left the blue LED dark). This also switches the audio engine on. Wiring tables in `docs/hardware.md`, `README.md` and `CLAUDE.md` updated.
+- Pot test mode (`#define POT_TEST` in `Config.h`): the six LED channels show the raw pot reading as a bar graph and USB Serial prints the raw value with its minimum and maximum, to debug the pot wiring. `docs/hardware.md` no longer claims that `DEBUG_SERIAL` prints the pot value (it never did).
 
 ### Changed
 - **Firmware rewritten as a skeleton** (button, pot, LEDs, mode manager, selection mode, placeholder programs), replacing the 2017 sketch. Host tests in `test/`.

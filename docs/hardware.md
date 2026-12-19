@@ -142,12 +142,21 @@ These assume 5 V, a 2.5 V swing around the mean, the 8 ohm speaker resistance on
 
 **Wiring:** outer legs to the Teensy's Vcc and GND, wiper to **pin 21**. If clockwise turns the value down, swap the two outer legs. The ADC reference is the supply rail, so a pot wired between that same rail and GND reads the same fraction of full scale whatever the battery voltage. Not verified: that the Teensy 2.0 ties AVCC to Vcc on the board (the schematic from PJRC would show it).
 
-**Checks after soldering** (no sound needed):
+**Checks after soldering** use the **pot test mode** (no sound needed):
 
-1. Switch on `DEBUG_SERIAL` and watch the pot value at rest with a hand off the knob. It should be steady within a few counts of 1023.
-2. Turn the knob slowly end to end: the value should rise smoothly from about 0 to about 1023, with no jumps or dropouts (a jump means a bad contact).
-3. If the value flickers by more than about 4 counts at rest, fit the 100 nF capacitor, then shorten the wires, and only then raise `kPotMoveThreshold` (now 8) and `kPotHysteresis` (now 16) in `Config.h`. Noise there would retrigger Synth notes and wake the Night light.
-4. Repeat the check with the speaker playing, because the audio interrupt and the PWM carrier can add noise to the reading.
+1. In `Teensy_RGB_LED/Config.h`, remove the `//` in front of `#define POT_TEST`. In the Arduino IDE set **USB Type: Serial** and upload with the power switch **off** (USB powers the box).
+2. **Without a computer:** the six LED channels (LED 1 red, green, blue, then LED 2 red, green, blue) form a bar graph. With the knob at one end all are dark, and turning to the other end lights them one after the other until all six are on.
+3. **With the Serial Monitor:** after the upload, pick the Teensy's serial port under Tools > Port (it may appear only now), open the Serial Monitor at **115200** baud. Five times a second it prints `raw 512  min 510  max 514`: the current reading and the smallest and largest reading of the last 200 ms.
+4. **What to look for:**
+   - **Hand off the knob:** `min` and `max` within about 4 counts of each other. A value that wanders or jumps by tens or hundreds is a floating input, which means a loose joint, the wrong pad (F1 sits next to F0) or an outer lug not connected.
+   - **Turning slowly end to end:** `raw` rises or falls smoothly from about 0 to about 1023, without jumps or dropouts. A jump means a bad contact in the pot or a joint.
+   - **Stuck at 0 or 1023 whatever the knob does:** the wiper is not connected, or an outer lug is missing.
+   - **Does touching the wires change it?** That is a floating input again.
+5. If the reading flickers by more than about 4 counts at rest but is otherwise sane, fit the 100 nF capacitor, shorten the wires, and only then raise `kPotMoveThreshold` (now 8) and `kPotHysteresis` (now 16) in `Config.h`.
+6. This mode switches the audio engine off. Repeat the check once with the normal firmware and a sound playing, because the audio interrupt and the PWM carrier can add noise to the reading.
+7. Put the `//` back in front of `#define POT_TEST` before flashing the normal firmware.
+
+The mode is host-tested for its bar graph and statistics only. The serial output and the ADC read are not exercised without the board, and the `.ino` was only syntax-checked against a stub `Serial`.
 
 ## Reading capacitor markings
 

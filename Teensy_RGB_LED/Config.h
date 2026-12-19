@@ -29,6 +29,12 @@ static const unsigned long kPrepareHoldMs = 1000;    // a press held this long w
 // pot sets the volume. Needs the speaker circuit on pin 9 and LED1_BLUE_PIN = 15.
 // #define AUDIO_BRINGUP
 
+// Pot test mode (see docs/hardware.md). Uncomment to replace the normal firmware
+// by a wiring test: the six LED channels show the raw pot reading as a bar graph,
+// and with USB Type "Serial" the Serial Monitor (115200) shows the raw value with
+// its minimum and maximum. The audio engine stays off in this mode.
+ #define POT_TEST
+
 // Night light (docs/design.md, program 6)
 static const unsigned long kNightIdleMs = 20UL * 60UL * 1000UL;   // light stays on this long without input
 static const unsigned long kNightFadeMs = 60UL * 1000UL;          // then it fades out over this long
