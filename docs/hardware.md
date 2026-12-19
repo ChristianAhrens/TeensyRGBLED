@@ -36,7 +36,7 @@ Please measure or photograph these and fill them in.
 | Change | Detail |
 |--------|--------|
 | **Move LED 1 blue from pin 9 to pin 15** | Resolder one wire. Pin 15 is on Timer 1 and `tone()` uses Timer 3, so sound no longer disturbs the LEDs. Update `g_ledPin1B` in the sketch at the same time. |
-| **Add potentiometer** | **Linear** taper, wiper to pin 21 (`A0`), outer legs to Vcc and GND, plus a 100 nF capacitor from the wiper to GND. See [Potentiometer](#potentiometer-decided). |
+| **Add potentiometer** | **Linear** taper, wiper to pin 21 (`A0`), outer legs to Vcc and GND. **No capacitor on the wiper** (the owner's box reads best without it). See [Potentiometer](#potentiometer-decided). |
 | **Add speaker** | 8 ohm micro speaker (0.7 inch, about 18 mm) on **pin 9** (OC3A, freed by moving LED 1 blue), driven by a custom Timer 3 PWM audio engine rather than `tone()`. **Direct drive** with a series resistor and a DC-blocking capacitor, no driver stage. See [Speaker circuit](#speaker-circuit-decided-direct-drive) and [design.md](design.md). |
 
 The battery supply is considered finished: it supplies fixed power and needs no further work.
@@ -131,12 +131,12 @@ These assume 5 V, a 2.5 V swing around the mean, the 8 ohm speaker resistance on
 
 ## Potentiometer (decided)
 
-**Taper: linear.** Every program assumes the knob position maps evenly onto its value (15 equal Synth zones, a linear hue sweep, a fixed-width Safe cracker window, equal Dice and Rhythm zones). A logarithmic (audio) taper puts the wiper at only about 10 to 20 % of the voltage at mid-rotation, so half the travel would be squeezed into a small part of the range. A linear pot is marked **B** (for example B250K), an audio taper **A**. If the marking is worn off, measure with a multimeter at mid-rotation: a linear pot reads about half the total on each side.
+**Taper: linear.** Both programs assume the knob position maps evenly onto its value (eight equal Groove preset zones, and a Night light brightness that follows the knob). A logarithmic (audio) taper puts the wiper at only about 10 to 20 % of the voltage at mid-rotation, so half the travel would be squeezed into a small part of the range. A linear pot is marked **B** (for example B250K), an audio taper **A**. If the marking is worn off, measure with a multimeter at mid-rotation: a linear pot reads about half the total on each side.
 
 **Value: 250 kOhm linear** is the one on hand and good enough. It is above the usual advice, which is the main thing to watch:
 
 - The ATmega32U4 datasheet (ADC section, Analog Input Circuitry) says the ADC is optimised for sources of about **10 kOhm or less**. The wiper of a 250 kOhm pot is up to about 62 kOhm at mid-rotation (a quarter of the total), so readings may be noisier or slower than with a 10 kOhm pot. This is a risk to measure, not a known problem, since only one channel is used.
-- **Fix to try first: a 100 nF capacitor from the wiper to GND**, close to the Teensy, with short wires. It smooths the reading and gives the ADC's sampling capacitor a reservoir. At 62 kOhm the time constant is about 6 ms, which is fast enough for a knob. A ceramic 100 nF (marked `104`, see below) rated 10 V or more is right. Polarity does not matter.
+- **Measured on the owner's box: the 250 kOhm linear pot reads cleanly without a capacitor, and with a 100 nF capacitor from the wiper to GND the reading was worse** (a slow, exponential approach towards the top of the range, fast and linear going down). A 100 nF capacitor with a 62 kOhm source should settle in about 6 ms, so the capacitor or its connection was faulty, or a different part was soldered in; the cause was not found. The capacitor is therefore left out. If the reading is ever noisy, try another 100 nF ceramic (marked `104`, see below) or 10 nF (`103`) before touching the software.
 - The standing current through the pot is about 20 microamps at 5 V, which is negligible.
 - A 10 kOhm to 50 kOhm linear pot would be better still, if one turns up. The 500 kOhm and 250 kOhm logarithmic ones on hand are not suitable.
 
@@ -152,7 +152,7 @@ These assume 5 V, a 2.5 V swing around the mean, the 8 ohm speaker resistance on
    - **Turning slowly end to end:** `raw` rises or falls smoothly from about 0 to about 1023, without jumps or dropouts. A jump means a bad contact in the pot or a joint.
    - **Stuck at 0 or 1023 whatever the knob does:** the wiper is not connected, or an outer lug is missing.
    - **Does touching the wires change it?** That is a floating input again.
-5. If the reading flickers by more than about 4 counts at rest but is otherwise sane, fit the 100 nF capacitor, shorten the wires, and only then raise `kPotMoveThreshold` (now 8) and `kPotHysteresis` (now 16) in `Config.h`.
+5. If the reading flickers by more than about 4 counts at rest but is otherwise sane, shorten the wires, try a different 100 nF capacitor from the wiper to GND, and only then raise `kPotMoveThreshold` (now 8) and `kPotHysteresis` (now 16) in `Config.h`.
 6. This mode switches the audio engine off. Repeat the check once with the normal firmware and a sound playing, because the audio interrupt and the PWM carrier can add noise to the reading.
 7. Put the `//` back in front of `#define POT_TEST` before flashing the normal firmware.
 
@@ -186,7 +186,7 @@ Examples: `104` is 10 followed by four zeros, which is 100,000 pF = 100 nF. A fu
 
 **For this project:**
 
-- **Pot capacitor:** a ceramic `104` (100 nF), 10 V or more, polarity irrelevant.
+- **Pot capacitor:** not fitted (see [Potentiometer](#potentiometer-decided)). If one is tried: a ceramic `104` (100 nF), 10 V or more, polarity irrelevant.
 - **Speaker capacitor:** a **polarised electrolytic**, 100 to 220 uF, 10 V or more, with the **+ side toward the resistor and pin 9**. On a can, the stripe is the negative leg and goes to the speaker side. Avoid a tantalum here.
 - If a capacitor has no readable marking, a multimeter with a capacitance range (marked `F` or `-|(-`) will measure it, with the capacitor out of the circuit and, for electrolytics, discharged first.
 

@@ -23,11 +23,11 @@ make -C tools sounds-speaker   # the same with a rough imitation of a tiny speak
 afplay tools/build/sounds/all.wav
 ```
 
-Besides the plain sounds, it renders the four Synth instruments, each as `synth_<name>_note` (the C6 demo note) and `synth_<name>_run` (the scale up and down, with the overlapping notes of two voices), and three Rhythm machine loops of two bars, `rhythm_default` (the start state), `rhythm_sparse` and `rhythm_busy`. They use the same note tables, instruments and presets as the firmware. To list the names, or to render only some, run the tool directly:
+Besides the plain sounds (the two switching sounds, kick and snare), it renders the four synth instruments, each as `synth_<name>_note` (the C6 demo note) and `synth_<name>_run` (the scale up and down), and the Groove for two bars: `groove_default` (the start state), `groove_synth1` to `groove_synth7` (each synth preset over the default beat) and `groove_beat1` to `groove_beat7` (each beat under the default synth). They use the same note tables, instruments and patterns as the firmware, with its voice gains. To list the names, or to render only some, run the tool directly:
 
 ```
 ./tools/build/render_sounds --list
-./tools/build/render_sounds --out tools/build/sounds synth_bell_run rhythm_default
+./tools/build/render_sounds --out tools/build/sounds synth_bell_run groove_default
 ```
 
 A file that would clip at the preview gain is scaled down, and the tool says so.

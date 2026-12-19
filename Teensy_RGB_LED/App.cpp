@@ -5,20 +5,13 @@
 #include "Sounds.h"
 
 App::App(Audio *audio)
-  : mode_(RUN), current_(0), zone_(PotLogic::kNoZone), chosen_(0),
-    modeSince_(0), lastActivity_(0), lastPotRead_(0), soundStart_(0),
-    prepared_(false), audio_(audio), seeded_(false)
+  : mode_(RUN), current_(0), modeSince_(0), lastPotRead_(0), prepared_(false), audio_(audio)
 {
-}
-
-void App::playSound(const SoundRef &sound, unsigned long now)
-{
-  if (audio_) audio_->play(0, sound.steps, sound.count, now);
 }
 
 Ctx App::makeCtx(unsigned long now, bool shortPress, bool potMoved)
 {
-  Ctx c = { now, leds_, pot_, shortPress, potMoved, audio_, rng_ };
+  Ctx c = { now, leds_, pot_, shortPress, potMoved, audio_ };
   return c;
 }
 
@@ -34,29 +27,6 @@ void App::begin(unsigned long now, uint8_t program)
   leds_.flush();
 }
 
-void App::enterSelect(unsigned long now)
-{
-  zone_ = PotLogic::kNoZone;
-  mode_ = SELECT;
-  modeSince_ = now;
-  lastActivity_ = now;
-  soundStart_ = now;
-  leds_.clear();
-}
-
-void App::leaveSelect(unsigned long now, uint8_t program)
-{
-  Ctx c = makeCtx(now, false);
-  leds_.clear();
-  if (program == current_) {
-    kPrograms[current_].resume(c);
-  } else {
-    current_ = program;
-    kPrograms[current_].start(c);
-  }
-  mode_ = RUN;
-}
-
 void App::update(unsigned long now)
 {
   bool potMoved = false;
@@ -67,18 +37,10 @@ void App::update(unsigned long now)
   }
   ButtonEvents ev = button_.update(now, hal_button_down());
 
-  // Seed the random numbers once, from the timing of the first press and the
-  // ADC noise of the pot, so that they differ from one power-up to the next.
-  if (ev.pressDown && !seeded_) {
-    rng_.mix((uint32_t)now);
-    rng_.mix((uint32_t)hal_pot_read());
-    seeded_ = true;
-  }
-
   switch (mode_) {
     case RUN: {
-      // Wake the audio output while a press is held, so that the chirp at the
-      // 2 s mark starts without delay. Short presses never wake it.
+      // Wake the audio output while a press is held, so that the switching
+      // sound at the 2 s mark starts without delay. Short presses never wake it.
       if (!button_.isDown()) {
         prepared_ = false;
       } else if (audio_ && !prepared_ && button_.heldMs(now) >= cfg::kPrepareHoldMs) {
@@ -87,16 +49,16 @@ void App::update(unsigned long now)
       }
 
       if (ev.longPress) {
-        Ctx c = makeCtx(now, false);
-        kPrograms[current_].pause(c);
+        current_ = (uint8_t)((current_ + 1) % kProgramCount);
         if (audio_) {
-          audio_->stop(0);
-          audio_->stop(1);
+          for (uint8_t v = 0; v < kAudioVoices; v++) {
+            audio_->stop(v);
+            audio_->setGain(v, 255);
+          }
+          audio_->play(0, kSwitchSounds[current_].steps, kSwitchSounds[current_].count, now);
         }
-        playSound(kSoundEntryChirp, now);
-        mode_ = ENTRY;
+        mode_ = SWITCH;
         modeSince_ = now;
-        leds_.clear();
       } else {
         Ctx c = makeCtx(now, ev.shortPress, potMoved);
         kPrograms[current_].update(c);
@@ -104,57 +66,18 @@ void App::update(unsigned long now)
       break;
     }
 
-    case ENTRY: {
-      // A quick sweep through the six channels, like a menu opening.
-      unsigned long idx = (now - modeSince_) * Leds::kChannels / cfg::kEntryCueMs;
-      leds_.clear();
-      if (idx >= Leds::kChannels) {
-        enterSelect(now);
-      } else {
-        leds_.set((uint8_t)idx, 255);
-      }
-      break;
-    }
-
-    case SELECT: {
-      uint8_t zone = pot_.zone(kProgramCount, zone_);
-      bool zoneChanged = zone != zone_;
-      zone_ = zone;
-      if (potMoved || ev.pressDown) lastActivity_ = now;
-
-      if (ev.pressDown) {
-        chosen_ = zone_;
-        button_.swallowRelease();
-        mode_ = CONFIRM;
-        modeSince_ = now;
+    case SWITCH: {
+      // All six channels flash and fade, then the next program starts from its defaults.
+      unsigned long age = now - modeSince_;
+      if (age >= cfg::kSwitchFlashMs) {
+        mode_ = RUN;
+        Ctx c = makeCtx(now, false);
         leds_.clear();
-        leds_.set(chosen_, 255);
-        if (audio_) audio_->stop(0);
-        playSound(kSoundConfirm, now);
-      } else if (now - lastActivity_ >= cfg::kSelectTimeoutMs) {
-        if (audio_) audio_->stop(0);
-        playSound(kSoundConfirm, now);     // the short cue for leaving without a choice
-        leaveSelect(now, current_);
+        kPrograms[current_].start(c);
       } else {
-        // The zone's sound plays when the zone is entered and repeats every 2 s.
-        // The pulse restarts with the sound, so that sight and hearing stay in time.
-        if (zoneChanged || now - soundStart_ >= cfg::kSelectRepeatMs) {
-          soundStart_ = now;
-          playSound(kSelectionSounds[zone_], now);
-        }
-        // Soft pulse of the highlighted channel, about 2 Hz, triangle wave.
-        unsigned long half = cfg::kPulsePeriodMs / 2;
-        unsigned long phase = (now - soundStart_) % cfg::kPulsePeriodMs;
-        unsigned long tri = phase < half ? phase : cfg::kPulsePeriodMs - phase;
-        uint8_t level = (uint8_t)(tri * 255 / half);
-        leds_.clear();
-        leds_.set(zone_, gamma8(level));
+        uint8_t level = gamma8((uint8_t)(255UL * (cfg::kSwitchFlashMs - age) / cfg::kSwitchFlashMs));
+        for (uint8_t ch = 0; ch < Leds::kChannels; ch++) leds_.set(ch, level);
       }
-      break;
-    }
-
-    case CONFIRM: {
-      if (now - modeSince_ >= cfg::kConfirmMs) leaveSelect(now, chosen_);
       break;
     }
   }

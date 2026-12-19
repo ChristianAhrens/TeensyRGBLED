@@ -112,6 +112,20 @@ static void test_core()
       }
     }
   }
+  // Four voices at full volume: the sum is clipped to the 9-bit duty range, and the
+  // clipping really happens (the unclipped sum of four squares would be about +-512).
+  {
+    AudioCore c;
+    for (uint8_t v = 0; v < 4; v++) c.play(v, kSq440, 1, 0);
+    Render r = renderFor(c, 0, 15625);
+    CHECK_EQ(256 + r.minMix, 0);
+    CHECK_EQ(256 + r.maxMix, 511);
+    // One voice alone is not touched by the limit: about -128..+127.
+    AudioCore d; d.play(3, kSq440, 1, 0);
+    Render q = renderFor(d, 0, 15625);
+    CHECK(q.minMix <= -127 && q.minMix >= -128);
+    CHECK(q.maxMix >= 126 && q.maxMix <= 127);
+  }
   // Step timing: 100 ms, 50 ms rest, 100 ms. Ends exactly at 250 ms after the start.
   {
     AudioCore c; c.play(0, kThree, 3, 1000);
@@ -198,6 +212,26 @@ static void test_core()
     CHECK_EQ(c.inc(1), AudioCore::freqToInc(880));
     c.stop(0);
     CHECK(!c.busy(0) && c.busy(1));
+  }
+  // All four voices are independent and play on their own.
+  {
+    AudioCore c;
+    const SoundStep *sounds[4] = { kSq440, kSq880, kSq1000, kSq3000 };
+    uint16_t hz[4] = { 440, 880, 1000, 3000 };
+    for (uint8_t v = 0; v < 4; v++) c.play(v, sounds[v], 1, 0);
+    for (uint8_t v = 0; v < 4; v++) {
+      CHECK(c.busy(v));
+      CHECK_EQ(c.inc(v), AudioCore::freqToInc(hz[v]));
+    }
+    c.stop(2);
+    CHECK(c.busy(0) && c.busy(1) && !c.busy(2) && c.busy(3));
+    CHECK(c.anyBusy());
+    c.setGain(3, 0);
+    c.tick(1);
+    CHECK_EQ(c.amp(3), 0);
+    CHECK(c.amp(1) > 0);
+    c.play(4, kSq440, 1, 0);                 // only four voices exist
+    CHECK(!c.busy(4));
   }
   // The frequency is clamped to the maximum.
   CHECK_EQ(AudioCore::freqToInc(60000), AudioCore::freqToInc(kAudioMaxFreq));

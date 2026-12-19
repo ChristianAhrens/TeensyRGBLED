@@ -27,6 +27,11 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 - Hardware notes: power and programming (3 x 1.5 V pack, 4.5 to 5.5 V needed for 16 MHz, never USB and batteries together, PJRC's diode option, upload routine), the speaker parts built so far (2 x 240 ohm in parallel, 20 uF) and how small the capacitor can be.
 - `LED1_BLUE_PIN` now defaults to 15 in `pins.h`, matching the resoldered box (it was 9, which made the speaker sweep with the pot and left the blue LED dark). This also switches the audio engine on. Wiring tables in `docs/hardware.md`, `README.md` and `CLAUDE.md` updated.
 - Pot test mode (`#define POT_TEST` in `Config.h`): the six LED channels show the raw pot reading as a bar graph and USB Serial prints the raw value with its minimum and maximum, to debug the pot wiring. `docs/hardware.md` no longer claims that `DEBUG_SERIAL` prints the pot value (it never did).
+- Hardware notes: the pot reads best without the 100 nF wiper capacitor on the owner's box (with it the reading approached the top very slowly); it is left out and documented as optional.
+- **Scope cut to two programs.** The box now has the Night light and a new **Groove** program, switched by a long press (2 s) with a flash of all six channels and a short sound. The selection mode, the selection sounds, Colour studio, Dice, Safe cracker, the separate Synth and Rhythm machine and the shared `Random` are removed; the six-program firmware is the git tag `six-programs`. `Program` has only `start` and `update` now.
+- **Groove:** two synth lines and a kick and a snare play constantly on a 16-step, 100 BPM grid. A short press toggles between editing the synth and the beat, and the pot picks one of eight presets of the part being edited (preset 0 is silent). The LEDs show the colours of the two synth lines and flash with the kick (LED 1) and the snare (LED 2). New sound: the snare. The WAV renderer plays the default Groove, every synth preset and every beat.
+- **Sound engine: four voices** (was two). The mix is clipped to the 9-bit PWM range. The CPU load of four voices is unmeasured.
+
 
 ### Changed
 - **Firmware rewritten as a skeleton** (button, pot, LEDs, mode manager, selection mode, placeholder programs), replacing the 2017 sketch. Host tests in `test/`.

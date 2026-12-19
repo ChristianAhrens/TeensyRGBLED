@@ -6,7 +6,7 @@ Status: **implemented and host-tested** (`AudioCore`, `AudioPower`, the `Audio` 
 
 From [design.md](design.md):
 
-- **Two voices at once** (rhythm machine: thump plus tick, Synth: bell with two detuned voices).
+- **Four voices at once** (Groove: two synth lines, a kick and a snare). The engine had two voices for the old Synth and Rhythm machine.
 - **Real volume control** per voice (rhythm machine volume states).
 - **Sweeps** (kick as a falling sweep, selection sounds), **very short ticks**, **noise** (hi-hat, dice rattle) and **notes** with different envelopes (beep, pluck, pad with vibrato).
 - **Never blocking**, **click-free**, and **silent with near-zero battery drain** in Night light and between sounds.
@@ -30,17 +30,17 @@ Consequences: the engine reprograms `TCCR3A`, `TCCR3B` and `TIMSK3` itself after
 - `TCCR3A = (1<<COM3A1) | (1<<WGM31)` and `TCCR3B = (1<<WGM32) | (1<<CS30)`: Fast PWM 9-bit, no prescaler, non-inverting. *(register bits per the verified tables; confirm in the bring-up sketch that the output really is 31.25 kHz.)*
 - **Carrier:** 16 MHz / 512 = **31.25 kHz**, above hearing, including a child's.
 - **Overflow interrupt** at the carrier rate. The handler renders a new sample only on every second call (**sample rate 15.625 kHz**, decided), and writes `OCR3A` for the next period. The sample is held for two carrier periods.
-- **Output value** `OCR3A = 256 + mix`, with `mix` in -256 to +254, so silence sits at 50 % duty and the value always fits 0 to 510.
+- **Output value** `OCR3A = 256 + mix`, with `mix` limited to -256 to +255, so silence sits at 50 % duty and the value always fits 0 to 510.
 
 ## Voices and waveforms
 
-Two voices, each with:
+Four voices (`kAudioVoices`), each with:
 
 - a 16-bit phase accumulator and a 16-bit phase increment (`inc = round(f * 65536 / 15625)`, about `f * 4.194`),
 - an amplitude `amp` 0 to 255 (envelope, volume and gain, combined at control rate),
 - a waveform: **square (50 %)**, **pulse (25 %)**, **triangle**, **noise** (16-bit LFSR, clocked when the phase wraps, so noise has a pitch/brightness).
 
-Per sample, per voice: add the increment, form a signed 8-bit sample `s` (-128 to 127) from the waveform, then `(s * amp) >> 8`. The two voices are added. There is no wavetable and no division in the interrupt.
+Per sample, per voice: add the increment, form a signed 8-bit sample `s` (-128 to 127) from the waveform, then `(s * amp) >> 8`. The voices are added, and the sum is **limited to -256..+255** so that four voices at full volume cannot leave the 9-bit duty range (a hard clip, which only matters when all voices peak together; the default Groove reaches the limit in about 0.04 % of its samples in the WAV renderer). There is no wavetable and no division in the interrupt.
 
 - Maximum frequency: limit to about 6 kHz, since Nyquist is 7.8 kHz. The square, pulse and triangle waves are not band-limited, so high notes **alias** and sound "chiptune-like". That is accepted.
 - Memory per voice: a few bytes of phase, increment, amplitude, waveform, LFSR, plus the player state below.
@@ -112,7 +112,7 @@ The interrupt handler itself only counts overflows, calls `AudioCore::renderSamp
 
 ## Resources (estimates, not measured)
 
-- **CPU:** a skipped interrupt call costs roughly 25 cycles, and a rendering call roughly 200 to 250. Per two carrier periods (1024 cycles) that is about 250 cycles, so **roughly a quarter of the CPU** while the output is on, and none when it is off. Plus about 500 cycles per millisecond for the control-rate player (a few percent). If measurement shows this is too much, the options are: an assembly "skip" path, dropping noise or the second voice in some sounds, or a 7.8 kHz sample rate.
+- **CPU:** a skipped interrupt call costs roughly 25 cycles, and a rendering call roughly 200 to 250. Per two carrier periods (1024 cycles) that is about 250 cycles, so **roughly a quarter of the CPU** with two voices sounding (my estimate for the first design; with four voices sounding at once it could approach half, which is **unmeasured**, and the Groove has up to four voices sounding together) while the output is on, and none when it is off. Plus about 500 cycles per millisecond for the control-rate player (a few percent). If measurement shows this is too much, the options are: an assembly "skip" path, dropping noise or the second voice in some sounds, or a 7.8 kHz sample rate.
 - **Timer 0 / `millis()`:** the longest interrupt body delays Timer 0's handler by about 10 to 15 microseconds, which cannot make it miss a tick.
 - **RAM:** a few dozen bytes. **Flash:** the sounds are small tables.
 - **USB:** with the board attached by USB, the USB interrupts may add jitter to the sample timing, which would be audible as noise. Unknown, to be checked.

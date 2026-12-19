@@ -192,5 +192,8 @@ int16_t AudioCore::renderSample()
     // Relies on an arithmetic right shift of negative numbers, true for avr-gcc and clang.
     mix += (int16_t)((s * (int16_t)a) >> 8);
   }
+  // Four voices at full volume add up to more than the 9-bit duty range.
+  if (mix > 255) mix = 255;
+  if (mix < -256) mix = -256;
   return mix;
 }

@@ -12,11 +12,7 @@ int main()
   test_app();
   test_audio();
   test_night();
-  test_studio();
-  test_dice();
-  test_safe();
-  test_synth();
-  test_rhythm();
+  test_groove();
   test_pottest();
   printf("%d checks, %d failures\n", g_checks, g_failures);
   return g_failures == 0 ? 0 : 1;

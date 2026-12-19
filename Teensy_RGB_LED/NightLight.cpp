@@ -44,20 +44,6 @@ void nightStart(Ctx &c)
   NightState &s = g_progState.night;
   s.sun = false;
   s.lastInput = c.now;
-  s.pausedAt = c.now;
-  show(c);
-}
-
-void nightPause(Ctx &c)
-{
-  g_progState.night.pausedAt = c.now;
-}
-
-void nightResume(Ctx &c)
-{
-  // The idle clock stands still while the selection mode is open.
-  NightState &s = g_progState.night;
-  s.lastInput += c.now - s.pausedAt;
   show(c);
 }
 

@@ -1,10 +1,12 @@
 # Firmware architecture (plan)
 
+> **Scope cut.** The box now has two programs (Night light and Groove) and **no selection mode**: a long press switches to the other program, see [design.md](design.md). The program interface is just `start` and `update` (no `pause` and `resume`), there is no `Random`, and the sound engine has four voices. The text below still describes the six-program plan (git tag `six-programs`) in places.
+
 Status: **proposal**, nothing is implemented. It turns [design.md](design.md) into software structure. Items marked *to verify* must be checked before coding, and everything about timing and CPU load is an estimate until measured on the box.
 
 ## Goals and constraints
 
-- Six programs plus the selection mode, from [design.md](design.md).
+- Two programs (Night light, Groove) and a long-press switch, from [design.md](design.md). (Originally six programs plus a selection mode.)
 - **Never block.** No `delay()` anywhere. The long press is detected at 2 s, and sound, LEDs and pot must stay live in every program.
 - ATmega32U4: 16 MHz, 2.5 KB RAM, about 28 to 32 KB of flash for the program (*to verify* the exact figure with the Teensy 2.0 bootloader). Flash is plentiful, RAM is the scarce resource.
 - No board is attached to the development machine, so as much logic as possible must be testable on the host (see [Testing](#testing)).

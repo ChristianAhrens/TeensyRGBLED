@@ -1,6 +1,38 @@
-# Design: program-selection concept (draft)
+# Design
 
-Status: concept from the owner, programs not yet defined. Nothing here is implemented.
+## Current plan: two programs (supersedes everything below)
+
+Status: **implemented and host-tested, not run on the box.** The six-program concept below, with its selection mode, was cut down after the first bring-up (the pot proved unreliable for a while, and a menu driven by it was a lot of machinery). The six-program firmware is kept at the git tag `six-programs`. **Everything below this section is the old concept, kept for history**, except that the Night light spec (program 6) still holds.
+
+The box has **two programs**. A **long press (2 s)** switches to the other one, with a short flash of all six LED channels and a sound that tells which program starts. It always powers up in the Night light. Nothing is stored.
+
+| # | Program | What you do with it |
+|---|---------|---------------------|
+| 1 | **Night light** | As specified under "Program 6: Night light" below, silent. A short press toggles moon and sun, the pot is the brightness. The 20 minute idle clock now simply restarts with the program. |
+| 2 | **Groove** | A beat and two synth lines play constantly. A short press toggles between editing the synth and the beat, and the pot picks the preset of the part being edited. |
+
+### Groove
+
+- **Voices (four):** voice 0 and 1 are the two synth lines, voice 2 the kick, voice 3 the snare. This needed the sound engine to grow from two to four voices, see [audio-engine.md](audio-engine.md).
+- **Clock:** 16 steps of 150 ms (sixteenth notes at 100 BPM), looping. Every note and every drum hit starts on a step, so the sound is always on the beat grid. A change of preset takes effect at the next step.
+- **Synth presets (8):** each preset is two 16-step lines of notes from a 15-note pentatonic scale (C5 to A7), each with its own instrument (Beep, Pluck, Bell, Pad). A note replaces the previous one on its voice. **Preset 0 is silent.** The tables are in `GroovePatterns.cpp`.
+- **Beats (8):** each beat is a kick pattern and a snare pattern of 16 steps, from sparse to busy. **Beat 0 is silent.**
+- **Start:** synth preset 2 (a plucked arpeggio over a beeping bass) and beat 3 (four on the floor, snare on 2 and 4), editing the synth, silent for the first 400 ms so the audio output is awake. The pot is **ignored until it moves**, so the defaults play even if the knob rests in another zone.
+- **Controls:** the pot is split into 8 zones (with hysteresis) and picks the preset of the part being edited. A **short press toggles** between editing the synth and the beat; the newly edited part **jumps to the pot position** at once (as decided for the old programs). The other part keeps what it had.
+- **LEDs:** LED 1 shows the colour of the last note on line 0 and LED 2 of line 1 (the hue wheel, 15 notes around it). Both glow softly, a **kick flashes LED 1** and a **snare flashes LED 2**. While the **synth is edited** the glow is stronger and the flashes short; while the **beat is edited** the glow is dim and the flashes brighter and longer, so the edited half can be seen.
+- **Sounds:** the kick is the falling triangle sweep from the old Rhythm machine. The snare is new: a short triangle body, then a noise burst. Both are untuned.
+- **Gains:** synth voices 150, kick 255, snare 200 (of 255). Four voices at full volume would leave the 9-bit PWM range, so the engine clips the sum; in the WAV renderer the default groove reaches the limit in about 0.04 % of its samples. Loudness, not clipping, is the real issue on the tiny speaker.
+- **Switching sound:** Night light plays one soft low note, Groove a quick rising arpeggio.
+
+**Cut from the old line-up:** Colour studio, Dice, Safe cracker, and the separate Synth and Rhythm machine, together with the selection mode, the selection sounds and the shared random generator. The git history and the tag `six-programs` have them.
+
+**Open:** all timings, colours, notes and gains are untuned starting values, to be adjusted by ear and eye on the box. Whether four voices fit the CPU is unmeasured (the audio bring-up mode counts loop passes for that). The snare and kick need to be heard on the real speaker.
+
+---
+
+# Design: the six-program concept (old, superseded)
+
+Status: concept from the owner. **Implemented once** (tag `six-programs`) and then reduced to the two programs above.
 
 ## Idea
 

@@ -1,23 +1,14 @@
-// The six programs of docs/design.md, in selection order: program 1 to 6 sit on
-// the six colour channels LED 1 R, G, B and LED 2 R, G, B in the selection mode.
+// The two programs of docs/design.md. A long press switches to the next one.
 #include "Program.h"
 #include "ProgState.h"
-#include "ColourStudio.h"
-#include "Rhythm.h"
-#include "Synth.h"
-#include "SafeCracker.h"
-#include "Dice.h"
 #include "NightLight.h"
+#include "Groove.h"
 
-// Only one program's state exists at a time: a different program always
-// starts clean, so the states share one union (see ProgState.h and docs/architecture.md).
+// Only one program's state exists at a time: a program always starts clean,
+// so the states share one union (see ProgState.h and docs/architecture.md).
 ProgState g_progState;
 
 const Program kPrograms[kProgramCount] = {
-  { studioStart, studioPause, studioResume, studioUpdate },
-  { rhythmStart, rhythmPause, rhythmResume, rhythmUpdate },
-  { synthStart, synthPause, synthResume, synthUpdate },
-  { safeStart, safePause, safeResume, safeUpdate },
-  { diceStart, dicePause, diceResume, diceUpdate },
-  { nightStart, nightPause, nightResume, nightUpdate },
+  { nightStart, nightUpdate },
+  { grooveStart, grooveUpdate },
 };

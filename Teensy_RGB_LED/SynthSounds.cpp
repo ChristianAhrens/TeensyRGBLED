@@ -28,14 +28,10 @@ static const SoundStep kPluck[] PROGMEM = {
   { 1000, 1000, 90, 255, 70, WAVE_PULSE },
   { 1000, 1000, 160, 70, 0, WAVE_PULSE },
 };
-// 3 Bell: two voices, a little detuned from each other, with a long decay.
-static const SoundStep kBellA[] PROGMEM = {
+// 3 Bell: a soft attack and a long decay (a single partial).
+static const SoundStep kBell[] PROGMEM = {
   { 1000, 1000, 8, 0, 210, WAVE_TRIANGLE },
   { 1000, 1000, 1000, 210, 0, WAVE_TRIANGLE },
-};
-static const SoundStep kBellB[] PROGMEM = {
-  { 1007, 1007, 8, 0, 150, WAVE_TRIANGLE },
-  { 1007, 1007, 1000, 150, 0, WAVE_TRIANGLE },
 };
 // 4 Pad: slow attack, a sustained tone with vibrato, then a release.
 static const SoundStep kPad[] PROGMEM = {
@@ -53,19 +49,14 @@ static const SoundStep kPad[] PROGMEM = {
 
 #define COUNT(a) ((uint8_t)(sizeof(a) / sizeof((a)[0])))
 
-const SoundStep *synthSteps(uint8_t instrument, uint8_t voice, uint8_t &count)
+const SoundStep *synthSteps(uint8_t instrument, uint8_t &count)
 {
-  count = 0;
   switch (instrument) {
-    case 0: if (voice == 0) { count = COUNT(kBeep); return kBeep; } break;
-    case 1: if (voice == 0) { count = COUNT(kPluck); return kPluck; } break;
-    case 2:
-      if (voice == 0) { count = COUNT(kBellA); return kBellA; }
-      if (voice == 1) { count = COUNT(kBellB); return kBellB; }
-      break;
-    default: if (voice == 0) { count = COUNT(kPad); return kPad; } break;
+    case 0: count = COUNT(kBeep); return kBeep;
+    case 1: count = COUNT(kPluck); return kPluck;
+    case 2: count = COUNT(kBell); return kBell;
+    default: count = COUNT(kPad); return kPad;
   }
-  return 0;
 }
 
 #ifndef ARDUINO

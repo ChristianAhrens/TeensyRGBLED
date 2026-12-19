@@ -1,9 +1,10 @@
 // Renders the firmware's sounds to WAV files with the real AudioCore code, so
 // they can be auditioned on a computer (for example with "afplay").
 //
-// It renders every sound of Sounds.cpp, the four Synth instruments (one note and
-// a run up and down the scale) and three Rhythm machine loops, built from the
-// same tables the firmware uses (SynthSounds.cpp, RhythmPatterns.cpp).
+// It renders every sound of Sounds.cpp, the four synth instruments (one note and
+// a run up and down the scale) and the Groove (the default, every synth preset
+// over the default beat and every beat under the default synth), built from the
+// same tables the firmware uses (SynthSounds.cpp, GroovePatterns.cpp).
 //
 // Usage: render_sounds [--out DIR] [--hp HZ] [--list] [name ...]
 //   --hp HZ   apply a 2nd-order high-pass at HZ as a rough imitation of a tiny
@@ -19,7 +20,8 @@
 #include "AudioCore.h"
 #include "Sounds.h"
 #include "SynthSounds.h"
-#include "RhythmPatterns.h"
+#include "GroovePatterns.h"
+#include "Config.h"
 
 static const float kPi = 3.14159265358979f;
 static float g_gain = 1.8f;   // fixed gain, so that relative loudness is preserved
@@ -44,7 +46,7 @@ struct HighPass {
   }
 };
 
-// A rendered item is a few timed events on the two voices, played by one
+// A rendered item is some timed events on the four voices, played by one
 // AudioCore exactly as the firmware plays them (steps, base note, voice gain).
 struct Event {
   unsigned long ms;
@@ -57,8 +59,8 @@ struct Event {
 struct Item {
   std::string name;
   std::vector<Event> events;
-  uint8_t gain[2];
-  Item() { gain[0] = gain[1] = 255; }
+  uint8_t gain[kAudioVoices];
+  Item() { for (uint8_t v = 0; v < kAudioVoices; v++) gain[v] = 255; }
 };
 
 static unsigned long durationOf(const SoundStep *steps, uint8_t count)
@@ -79,8 +81,7 @@ static void renderItem(const Item &item, unsigned tailMs, HighPass &hp, std::vec
   total += tailMs;
 
   AudioCore core;
-  core.setGain(0, item.gain[0]);
-  core.setGain(1, item.gain[1]);
+  for (uint8_t v = 0; v < kAudioVoices; v++) core.setGain(v, item.gain[v]);
   size_t next = 0;
   long samples = (long)(total * (unsigned long)kAudioSampleRate / 1000);
   unsigned long lastMs = (unsigned long)-1;
@@ -104,33 +105,27 @@ static void add(Item &item, unsigned long ms, uint8_t voice, const SoundStep *st
   item.events.push_back(e);
 }
 
-// One Synth note the way the firmware plays it: a single-voice instrument takes
-// the older voice (nextVoice alternates), the Bell takes both voices.
-static void addSynthNote(Item &item, unsigned long ms, uint8_t instrument, uint8_t note, uint8_t &nextVoice)
+// Two bars of the Groove with a synth preset and a beat, played the way
+// Groove.cpp plays them: the two synth lines on voices 0 and 1, the kick on
+// voice 2 and the snare on voice 3, a 16th note every 150 ms, with the
+// firmware's voice gains.
+static void addGroove(Item &item, uint8_t synth, uint8_t beat)
 {
-  uint8_t countMain, countSecond;
-  const SoundStep *main = synthSteps(instrument, 0, countMain);
-  const SoundStep *second = synthSteps(instrument, 1, countSecond);
-  uint16_t hz = synthNoteHz(note);
-  if (second) {
-    add(item, ms, 0, main, countMain, hz);
-    add(item, ms, 1, second, countSecond, hz);
-  } else {
-    add(item, ms, nextVoice, main, countMain, hz);
-    nextVoice ^= 1;
-  }
-}
-
-// Two bars of the Rhythm machine: thump pattern A on voice 0, tick pattern B on
-// voice 1, a 16th note every 150 ms, with the volumes as the pot would set them.
-static void addRhythm(Item &item, uint8_t zoneA, uint8_t zoneB, uint8_t level)
-{
-  item.gain[0] = item.gain[1] = rhythmGain(level);
+  item.gain[0] = item.gain[1] = cfg::kGrooveGainSynth;
+  item.gain[2] = cfg::kGrooveGainKick;
+  item.gain[3] = cfg::kGrooveGainSnare;
   for (unsigned bar = 0; bar < 2; bar++) {
     for (unsigned step = 0; step < 16; step++) {
-      unsigned long ms = (bar * 16 + step) * 150UL;
-      if (rhythmPattern(0, zoneA) & (1U << step)) add(item, ms, 0, kSoundKick.steps, kSoundKick.count);
-      if (rhythmPattern(1, zoneB) & (1U << step)) add(item, ms, 1, kSoundTick.steps, kSoundTick.count);
+      unsigned long ms = (bar * 16 + step) * cfg::kGrooveStepMs;
+      for (uint8_t line = 0; line < 2; line++) {
+        uint8_t note = grooveNote(synth, line, (uint8_t)step);
+        if (note == kGrooveRest) continue;
+        uint8_t count;
+        const SoundStep *steps = synthSteps(grooveInstrument(synth, line), count);
+        add(item, ms, line, steps, count, synthNoteHz(note));
+      }
+      if (grooveKick(beat) & (1U << step)) add(item, ms, 2, kSoundKick.steps, kSoundKick.count);
+      if (grooveSnare(beat) & (1U << step)) add(item, ms, 3, kSoundSnare.steps, kSoundSnare.count);
     }
   }
 }
@@ -144,26 +139,34 @@ static void buildItems(std::vector<Item> &items)
     add(it, 0, 0, kAllSounds[i]->steps, kAllSounds[i]->count);
     items.push_back(it);
   }
-  // The Synth instruments: the demo note (C6), then a run up and down the scale.
+  // The instruments: the demo note (C6), then a run up and down the scale.
   for (uint8_t inst = 0; inst < kSynthInstrumentCount; inst++) {
+    uint8_t count;
+    const SoundStep *steps = synthSteps(inst, count);
     Item one;
     one.name = std::string("synth_") + synthInstrumentName(inst) + "_note";
-    uint8_t nv = 0;
-    addSynthNote(one, 0, inst, 5, nv);
+    add(one, 0, 0, steps, count, synthNoteHz(5));
     items.push_back(one);
 
     Item run;
     run.name = std::string("synth_") + synthInstrumentName(inst) + "_run";
-    nv = 0;
     unsigned long t = 0;
-    for (int n = 0; n < 15; n++, t += 110) addSynthNote(run, t, inst, (uint8_t)n, nv);
-    for (int n = 13; n >= 0; n--, t += 110) addSynthNote(run, t, inst, (uint8_t)n, nv);
+    for (int n = 0; n < 15; n++, t += 110) add(run, t, 0, steps, count, synthNoteHz((uint8_t)n));
+    for (int n = 13; n >= 0; n--, t += 110) add(run, t, 0, steps, count, synthNoteHz((uint8_t)n));
     items.push_back(run);
   }
-  // The Rhythm machine: the start state, a sparse and a busy overlay.
-  Item r1; r1.name = "rhythm_default";   addRhythm(r1, 3, 2, 180); items.push_back(r1);
-  Item r2; r2.name = "rhythm_sparse";    addRhythm(r2, 2, 1, 180); items.push_back(r2);
-  Item r3; r3.name = "rhythm_busy";      addRhythm(r3, 7, 7, 180); items.push_back(r3);
+  // The Groove: the start state, then each synth preset over the default beat and each beat under the default synth.
+  Item d; d.name = "groove_default"; addGroove(d, cfg::kGrooveDefaultSynth, cfg::kGrooveDefaultBeat); items.push_back(d);
+  for (uint8_t p = 1; p < cfg::kGroovePresets; p++) {
+    Item it; it.name = "groove_synth" + std::string(1, (char)('0' + p));
+    addGroove(it, p, cfg::kGrooveDefaultBeat);
+    items.push_back(it);
+  }
+  for (uint8_t b = 1; b < cfg::kGroovePresets; b++) {
+    Item it; it.name = "groove_beat" + std::string(1, (char)('0' + b));
+    addGroove(it, cfg::kGrooveDefaultSynth, b);
+    items.push_back(it);
+  }
 }
 
 static bool writeWav(const std::string &path, const std::vector<float> &samples)
@@ -231,9 +234,9 @@ int main(int argc, char **argv)
     renderItem(item, 120, hp, one);
     float peak = 0;
     for (size_t n = 0; n < one.size(); n++) if (fabsf(one[n]) > peak) peak = fabsf(one[n]);
-    // The preview gain is generous, so two overlapping voices can exceed full scale. The firmware's
-    // own mix never does (it is designed to stay inside the PWM range), so scale such a file down
-    // instead of letting it clip, which would add distortion the box does not have.
+    // The preview gain is generous, so overlapping voices can exceed full scale. The firmware's own
+    // mix is already limited to the PWM range by AudioCore (that clipping is part of what is rendered
+    // here), so scale such a file down instead of letting the WAV clip a second time.
     float scale = 1.0f;
     if (peak > 0.98f) {
       scale = 0.98f / peak;

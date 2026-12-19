@@ -4,9 +4,9 @@ CXX ?= c++
 SKETCH := ../Teensy_RGB_LED
 CXXFLAGS := -std=c++11 -Wall -Wextra -Werror -O1 -g -I$(SKETCH) -I.
 SRC := $(SKETCH)/Button.cpp $(SKETCH)/Pot.cpp $(SKETCH)/Color.cpp \
-       $(SKETCH)/Leds.cpp $(SKETCH)/Programs.cpp $(SKETCH)/NightLight.cpp $(SKETCH)/ColourStudio.cpp $(SKETCH)/Dice.cpp $(SKETCH)/SafeCracker.cpp $(SKETCH)/Synth.cpp $(SKETCH)/SynthSounds.cpp $(SKETCH)/Rhythm.cpp $(SKETCH)/RhythmPatterns.cpp $(SKETCH)/Random.cpp $(SKETCH)/App.cpp \
+       $(SKETCH)/Leds.cpp $(SKETCH)/Programs.cpp $(SKETCH)/NightLight.cpp $(SKETCH)/Groove.cpp $(SKETCH)/GroovePatterns.cpp $(SKETCH)/SynthSounds.cpp $(SKETCH)/App.cpp \
        $(SKETCH)/AudioCore.cpp $(SKETCH)/AudioPower.cpp $(SKETCH)/Audio.cpp $(SKETCH)/AudioDriver.cpp $(SKETCH)/Sounds.cpp $(SKETCH)/PotTest.cpp \
-       hal_mock.cpp audio_hw_mock.cpp test_main.cpp test_button.cpp test_pot.cpp test_color.cpp test_app.cpp test_audio.cpp test_night.cpp test_studio.cpp test_dice.cpp test_safe.cpp test_synth.cpp test_rhythm.cpp test_pottest.cpp
+       hal_mock.cpp audio_hw_mock.cpp test_main.cpp test_button.cpp test_pot.cpp test_color.cpp test_app.cpp test_audio.cpp test_night.cpp test_groove.cpp test_pottest.cpp
 
 build/tests: $(SRC) $(wildcard $(SKETCH)/*.h) $(wildcard *.h)
 	mkdir -p build

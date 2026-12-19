@@ -1,4 +1,4 @@
-// Night light (program 6), driven through the real App on the mock hardware.
+// Night light (program 1), driven through the real App on the mock hardware.
 #include "App.h"
 #include "Audio.h"
 #include "Config.h"
@@ -13,7 +13,7 @@ namespace {
 struct NightSim {
   Audio audio;
   App app;
-  NightSim() : app(&audio) { mockReset(); g_hal.pot = 600; app.begin(g_hal.millis); }
+  NightSim() : app(&audio) { mockReset(); g_hal.pot = 600; app.begin(g_hal.millis, 0); }
   void run(unsigned long ms) {
     for (unsigned long i = 0; i < ms; i++) {
       g_hal.millis++;
@@ -29,18 +29,14 @@ struct NightSim {
     }
   }
   void press() { g_hal.button = true; run(60); g_hal.button = false; run(60); }
-  // Selection mode, move to program 6 (zone 5) and choose it.
-  void startNight() {
+  // The box starts on the Night light: let the pot settle at its rest position.
+  void startNight() { run(600); }
+  // A long press: switch to the other program, and let it start.
+  void longHold() {
     g_hal.button = true;
     run(cfg::kLongPressMs + cfg::kDebounceMs + 5);
     g_hal.button = false;
-    run(cfg::kEntryCueMs + 60);
-    g_hal.pot = 5 * 171 + 85;
-    run(80);
-    press();
-    run(cfg::kConfirmMs + 60);
-    g_hal.pot = 600;                       // rest position for the tests
-    run(600);
+    run(cfg::kSwitchFlashMs + 60);
   }
   bool same() {
     return g_hal.pwm[0] == g_hal.pwm[3] && g_hal.pwm[1] == g_hal.pwm[4] && g_hal.pwm[2] == g_hal.pwm[5];
@@ -150,46 +146,22 @@ void test_night()
     CHECK_EQ(g_hal.pwm[0], 0);
   }
 
-  // The idle clock stands still while the selection mode is open.
-  {
-    NightSim s;
-    s.startNight();
-    s.runLong(cfg::kNightIdleMs - 10000);            // 10 s before the fade begins
-    uint8_t full = g_hal.pwm[0];
-    CHECK(near(full, 0x86, 600));
-    // Open the selection mode for 25 s, then choose this program again.
-    g_hal.button = true; s.run(cfg::kLongPressMs + cfg::kDebounceMs + 5); g_hal.button = false;
-    s.run(cfg::kEntryCueMs + 60);
-    s.runLong(25000);
-    CHECK(s.app.mode() == App::SELECT);
-    g_hal.pot = 5 * 171 + 85; s.run(80);             // zone 6, the same program
-    s.press();
-    s.run(cfg::kConfirmMs + 60);
-    CHECK(s.app.mode() == App::RUN);
-    CHECK(near(g_hal.pwm[0], 0x86, 940));            // resumed at the new pot position, not fading
-    uint8_t lit = g_hal.pwm[0];
-    s.runLong(5000);
-    CHECK_EQ(g_hal.pwm[0], lit);                     // 10 s were left, 5 s passed
-    s.runLong(10000 + cfg::kNightFadeMs / 2);
-    CHECK(g_hal.pwm[0] < lit);
-  }
-
-  // Choosing a different program and coming back starts clean: moon, timer reset.
+  // Switching to the Groove and back starts clean: moonlight, timer reset, whatever it was before.
   {
     NightSim s;
     s.startNight();
     s.press();                                        // sun
     s.runLong(cfg::kNightIdleMs + cfg::kNightFadeMs + 1000);
     CHECK_EQ(g_hal.pwm[0], 0);
-    g_hal.button = true; s.run(cfg::kLongPressMs + cfg::kDebounceMs + 5); g_hal.button = false;
-    s.run(cfg::kEntryCueMs + 60);
-    g_hal.pot = 0 * 171 + 85; s.run(80);
-    s.press(); s.run(cfg::kConfirmMs + 60);
-    g_hal.button = true; s.run(cfg::kLongPressMs + cfg::kDebounceMs + 5); g_hal.button = false;
-    s.run(cfg::kEntryCueMs + 60);
-    g_hal.pot = 5 * 171 + 85; s.run(80);
-    s.press(); s.run(cfg::kConfirmMs + 60);
-    CHECK(near(g_hal.pwm[0], 0x86, g_hal.pot));   // moon again, lit
+    s.longHold();
+    CHECK_EQ(s.app.currentProgram(), 1);
+    s.longHold();
+    CHECK_EQ(s.app.currentProgram(), 0);
+    s.run(300);
+    CHECK(near(g_hal.pwm[0], 0x86, 600));             // moon again, lit
+    CHECK(near(g_hal.pwm[1], 0x7E, 600));
+    s.runLong(cfg::kNightIdleMs - 5000);              // and a full 20 minutes again
+    CHECK(g_hal.pwm[0] > 0);
   }
 
   // A fresh start is moonlight and a fresh timer, whatever the shared state held before.
@@ -198,8 +170,7 @@ void test_night()
     PotLogic pot; pot.update(600);
     g_progState.night.sun = true;
     g_progState.night.lastInput = 12345;
-    Random rng;
-    Ctx c = { 1000000UL, leds, pot, false, false, 0, rng };
+    Ctx c = { 1000000UL, leds, pot, false, false, 0 };
     nightStart(c);
     CHECK(!g_progState.night.sun);
     CHECK_EQ(g_progState.night.lastInput, 1000000UL);

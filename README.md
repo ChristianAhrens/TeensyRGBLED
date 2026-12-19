@@ -10,20 +10,16 @@ A sturdy, battery-powered box of light and sound: two RGB LEDs, one button, one 
 
 It began in 2017 as a toy for a toddler, but it turned out far too rugged to hand over. Now it is getting a second life as a pocket-sized playground for colours, rhythms and tones.
 
-## What it will do
+## What it does
 
-Six little programs live in the box. You pick one by **holding the button for two seconds**: the box starts flashing one of its six LED colours and plays a matching sound while you **turn the knob** to browse. Press the button to choose. Holding the button again takes you back to the menu from any program.
+The box has two little programs. **Hold the button for two seconds** to switch from one to the other. The LEDs flash and a short sound tells you which one has started. It always wakes up in the Night light.
 
 | # | Program | What you do with it |
 |---|---------|---------------------|
-| 1 | **Colour studio** | Paint the two LEDs. The knob picks a colour or a brightness, and a press moves on to the next setting. |
-| 2 | **Rhythm machine** | Two drum patterns play together. The knob picks the patterns and their volumes, and the LEDs flash in time. |
-| 3 | **Synth** | The knob is a keyboard. Sweep it to play a pleasant scale, press for a different instrument, and watch the colours follow the notes. |
-| 4 | **Safe cracker** | Find a hidden three-number combination. The LEDs run from cold blue to hot red and the ticks speed up as you get close. |
-| 5 | **Dice** | Choose how many sides, press to roll, and watch a light spin round the colours and slow down to the winner. |
-| 6 | **Night light** | A calm, silent bedside lamp in moonlight or sunlight colours, which slowly fades itself out after 20 minutes. |
+| 1 | **Night light** | A calm, silent bedside lamp in moonlight or sunlight colours. The knob sets the brightness, a short press changes the colour, and the light slowly fades itself out after 20 minutes. |
+| 2 | **Groove** | A drum beat (kick and snare) and two synth lines play all the time. A short press switches between changing the synth and changing the beat, and the knob picks the next preset of whichever you are changing. The two LEDs take the colours of the two synth lines and flash with the kick and the snare. |
 
-Nothing is stored when the box is switched off. It always wakes up in the Colour studio, and the full details of every program are in the [design document](docs/design.md).
+The box was meant to have six programs and a menu, and it did for a while (see the git tag `six-programs`), but it is now deliberately smaller. Nothing is stored when the box is switched off. The details are in the [design document](docs/design.md).
 
 ## Status: under construction
 
@@ -31,11 +27,10 @@ There is a single line of development, `master`, and it is a construction site. 
 
 | Area | State |
 |------|-------|
-| Concept and program design | **Done** in [docs/design.md](docs/design.md). Timings, tones and colours are starting values that need tuning on the real box. |
-| Firmware architecture | **Planned** in [docs/architecture.md](docs/architecture.md). |
-| Firmware skeleton | **Written and unit-tested on the host** (button, knob, LEDs, mode manager, selection mode). Not yet compiled for the Teensy in the Arduino IDE, and not yet run on the box. |
-| The six real programs | **All 6 written:** Colour studio, Rhythm machine, Synth, Safe cracker, Dice and Night light (host-tested, not yet run on the box). All timings, sounds and colours are untuned starting values. |
-| Sound engine | **Core written and unit-tested on the host** (voices, sound player, power state, six selection sounds as untuned starting values). You can already listen to the sounds on a computer, see [docs/building.md](docs/building.md). The timer and interrupt code for pin 9 is written and tested against stub registers, but not yet compiled for the Teensy, and it only switches on after the LED 1 blue rewiring. Nothing has been heard on the real speaker. |
+| Concept and program design | **Done** in [docs/design.md](docs/design.md): two programs, Night light and Groove. Timings, tones and colours are starting values that need tuning on the real box. |
+| Firmware architecture | **Planned** in [docs/architecture.md](docs/architecture.md), partly out of date since the cut to two programs. |
+| Firmware | **Written and unit-tested on the host:** button, knob, LEDs, the program switch, Night light and Groove. The first version (before the cut to two programs) was uploaded to the box and compiled in the Arduino IDE. The current one has only been syntax-checked against stubs. |
+| Sound engine | **Four voices, written and unit-tested on the host** (voices, sound player, power state). You can listen to the sounds and the Groove on a computer, see [docs/building.md](docs/building.md). The timer and interrupt code for pin 9 is tested against stub registers. Nothing has been heard on the real speaker, and the CPU load of four voices has not been measured. |
 | Hardware changes | **Done** (owner's report): LED 1 blue moved to pin 15, potentiometer on pin 21 and speaker on pin 9 added, see below. |
 
 The firmware has been uploaded to the box, but it is still being brought up: the first run showed that `LED1_BLUE_PIN` had to be changed to 15, which is now the default. Nothing is verified on the box yet beyond that.
@@ -48,7 +43,7 @@ For the open questions and the work packages see the [roadmap](docs/roadmap.md).
 
 | Document | What is in it |
 |----------|---------------|
-| [docs/design.md](docs/design.md) | The six programs, the selection mode, the sound design and the decisions behind them |
+| [docs/design.md](docs/design.md) | The two programs (current plan), and the old six-program concept for history |
 | [docs/architecture.md](docs/architecture.md) | How the firmware is structured, the audio engine plan, tests and milestones |
 | [docs/audio-engine.md](docs/audio-engine.md) | The sound engine: timer setup, voices, sound format, power policy and bring-up plan |
 | [docs/hardware.md](docs/hardware.md) | Pin map, planned rewiring, the speaker circuit and its power estimates |
@@ -66,7 +61,7 @@ For the open questions and the work packages see the [roadmap](docs/roadmap.md).
 | Pushbutton | Pin 6, to GND, internal pull-up |
 | Battery pack and power switch | The switch cuts the Teensy off from the batteries |
 | Metal case | Very sturdy |
-| **Planned:** potentiometer | Linear, wiper on pin 21 (`A0`), with 100 nF to GND on the wiper, see [docs/hardware.md](docs/hardware.md) |
+| Potentiometer | Linear 250 kOhm, wiper on pin 21 (`A0`), no capacitor on the wiper, see [docs/hardware.md](docs/hardware.md) |
 | **Planned:** 8 Ω micro speaker | 0.7 inch, on pin 9, driven directly through a resistor and a DC-blocking capacitor |
 
 Pins in the box today: LED 1 R / G / B on 4 / 5 / 15, LED 2 R / G / B on 10 / 12 / 14, button on 6, potentiometer on 21, speaker on 9.
@@ -95,8 +90,9 @@ These tests do not compile the Arduino-specific code, so a green run does not pr
 ```
 Teensy_RGB_LED/          Arduino sketch (folder name must match the .ino name)
   Teensy_RGB_LED.ino     setup() and loop() only
-  App, Button, Pot,      Mode manager, input handling, LEDs, programs
-  Leds, Program(s)
+  App, Button, Pot,      Program switch, input handling, LEDs,
+  Leds, Program(s),      the two programs (NightLight, Groove)
+  Audio*, Sounds
   Hal*, pins.h, Config.h Hardware access, pins and tunable constants
 test/                    Host-side tests of the logic (make -C test)
 tools/                   Host tools: renders the sounds to WAV files (make -C tools sounds)

@@ -6,7 +6,7 @@ CXX ?= c++
 SKETCH := ../Teensy_RGB_LED
 CXXFLAGS := -std=c++11 -Wall -Wextra -Werror -O1 -I$(SKETCH)
 
-SOURCES := render_sounds.cpp $(SKETCH)/AudioCore.cpp $(SKETCH)/Sounds.cpp $(SKETCH)/SynthSounds.cpp $(SKETCH)/RhythmPatterns.cpp
+SOURCES := render_sounds.cpp $(SKETCH)/AudioCore.cpp $(SKETCH)/Sounds.cpp $(SKETCH)/SynthSounds.cpp $(SKETCH)/GroovePatterns.cpp
 
 build/render_sounds: $(SOURCES) $(wildcard $(SKETCH)/*.h)
 	mkdir -p build

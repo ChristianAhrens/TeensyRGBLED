@@ -51,11 +51,7 @@ void test_pot();
 void test_color();
 void test_app();
 void test_night();
-void test_studio();
-void test_dice();
-void test_safe();
-void test_synth();
-void test_rhythm();
+void test_groove();
 void test_pottest();
 void test_audio();
 

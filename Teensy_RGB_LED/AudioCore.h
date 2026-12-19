@@ -1,4 +1,4 @@
-// Sound engine core: two voices, waveform rendering and the step player.
+// Sound engine core: four voices, waveform rendering and the step player.
 // Pure logic, no hardware access. The timer interrupt (Audio_avr.cpp, later)
 // calls renderSample() at the sample rate, and the main loop calls tick().
 // Design: docs/audio-engine.md
@@ -9,7 +9,7 @@
 #include "Compat.h"
 
 static const uint16_t kAudioSampleRate = 15625;  // Hz, half of the 31.25 kHz PWM carrier
-static const uint8_t kAudioVoices = 2;
+static const uint8_t kAudioVoices = 4;
 static const uint16_t kAudioMaxFreq = 6000;      // Hz, Nyquist is 7812
 
 enum AudioWave {
@@ -48,8 +48,10 @@ class AudioCore {
   // Control rate, called every loop pass. Advances steps by elapsed time.
   void tick(unsigned long now);
 
-  // Sample rate, called from the timer interrupt. Returns the mix of both
-  // voices, -256..+252. The caller adds 256 to get the PWM duty value.
+  // Sample rate, called from the timer interrupt. Returns the mix of all
+  // voices, limited to -256..+255 (four voices at full volume would leave the
+  // 9-bit duty range, so the sum is clipped). The caller adds 256 to get the
+  // PWM duty value.
   int16_t renderSample();
 
   // For tests and debugging.
