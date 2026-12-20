@@ -44,12 +44,10 @@ struct NightSim {
 };
 
 // Expected channel value for a colour byte at a pot value, +-1 for the smoothed pot.
-static bool near(int actual, int colour, int pot)
+static bool near(int actual, int colour, int pot, int pct = 100)
 {
-  int e = (colour * nightLevel((uint16_t)pot) + 127) / 255;
-  int lo = (colour * nightLevel((uint16_t)(pot - 3)) + 127) / 255;
-  int hi = (colour * nightLevel((uint16_t)(pot + 3)) + 127) / 255;
-  (void)e;
+  int lo = (colour * (nightLevel((uint16_t)(pot - 3)) * pct / 100) + 127) / 255;
+  int hi = (colour * (nightLevel((uint16_t)(pot + 3)) * pct / 100) + 127) / 255;
   return actual >= lo && actual <= hi;
 }
 
@@ -70,15 +68,15 @@ void test_night()
     s.startNight();
     CHECK(s.app.mode() == App::RUN);
     CHECK(near(g_hal.pwm[0], 0x86, 600));
-    CHECK(near(g_hal.pwm[1], 0x7E, 600));
-    CHECK(near(g_hal.pwm[2], 0x73, 600));
+    CHECK(near(g_hal.pwm[1], 0x7E, 600, cfg::kNightGreenPct));
+    CHECK(near(g_hal.pwm[2], 0x73, 600, cfg::kNightBluePct));
     CHECK(s.same());
 
     // Short press: sun, then moon again.
     s.press();
     CHECK(near(g_hal.pwm[0], 0xFF, 600));
-    CHECK(near(g_hal.pwm[1], 0xB5, 600));
-    CHECK(near(g_hal.pwm[2], 0x4C, 600));
+    CHECK(near(g_hal.pwm[1], 0xB5, 600, cfg::kNightGreenPct));
+    CHECK(near(g_hal.pwm[2], 0x4C, 600, cfg::kNightBluePct));
     CHECK(s.same());
     s.press();
     CHECK(near(g_hal.pwm[0], 0x86, 600));
@@ -159,7 +157,7 @@ void test_night()
     CHECK_EQ(s.app.currentProgram(), 0);
     s.run(300);
     CHECK(near(g_hal.pwm[0], 0x86, 600));             // moon again, lit
-    CHECK(near(g_hal.pwm[1], 0x7E, 600));
+    CHECK(near(g_hal.pwm[1], 0x7E, 600, cfg::kNightGreenPct));
     s.runLong(cfg::kNightIdleMs - 5000);              // and a full 20 minutes again
     CHECK(g_hal.pwm[0] > 0);
   }

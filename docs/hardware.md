@@ -204,3 +204,7 @@ Examples: `104` is 10 followed by four zeros, which is 100,000 pF = 100 nF. A fu
 - Check polarity before connecting the batteries. PJRC warns that reversed polarity can damage the board.
 - Never connect the batteries and USB at the same time, see [Power and programming](#power-and-programming).
 - The case is metal. Make sure no bare wire can touch it.
+
+## LED colour balance
+
+On the owner's box the green LED die looks much brighter than red and blue (the LED resistor values are unknown). The Night light therefore scales green to `kNightGreenPct` (30 %, first guess) and blue to `kNightBluePct` (35 %; 100 % and 60 % were too blue) in `Config.h`. Tune these by eye. The Groove hues are not corrected yet.

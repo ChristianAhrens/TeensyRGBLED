@@ -4,6 +4,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Fixed
+- Night light looked far too green on the box: the green die is much brighter than red and blue. Green is now scaled to 30 % (`kNightGreenPct` in `Config.h`, blue to 35 % via `kNightBluePct`, after 100 % and 60 % looked too blue). Tuned by eye on the real box; the values are a first guess. Groove colours are not corrected yet.
+
 ### Added
 - README, docs (building, hardware, firmware, roadmap), LICENSE (MIT), `.gitignore`, `.editorconfig`, `.gitattributes`.
 - `CLAUDE.md`, Claude Code agents and skills.

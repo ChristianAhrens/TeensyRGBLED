@@ -16,7 +16,7 @@ The box has two little programs. **Hold the button for two seconds** to switch f
 
 | # | Program | What you do with it |
 |---|---------|---------------------|
-| 1 | **Night light** | A calm, silent bedside lamp in moonlight or sunlight colours. The knob sets the brightness, a short press changes the colour, and the light slowly fades itself out after 20 minutes. |
+| 1 | **Night light** | A calm, silent bedside lamp in moonlight or sunlight colours. The knob sets the brightness, a short press changes the colour, and the light slowly fades itself out after 20 minutes. Green is dimmed (`kNightGreenPct`) to compensate for the bright green LED. |
 | 2 | **Groove** | A drum beat (kick and snare) and two synth lines play all the time. A short press switches between changing the synth and changing the beat, and the knob picks the next preset of whichever you are changing. The two LEDs take the colours of the two synth lines and flash with the kick and the snare. |
 
 The box was meant to have six programs and a menu, and it did for a while (see the git tag `six-programs`), but it is now deliberately smaller. Nothing is stored when the box is switched off. The details are in the [design document](docs/design.md).

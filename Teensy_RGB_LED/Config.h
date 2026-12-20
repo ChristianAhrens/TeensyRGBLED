@@ -37,6 +37,8 @@ static const unsigned long kNightFadeMs = 60UL * 1000UL;          // then it fad
 static const uint8_t kNightMinLevel = 4;       // dimmest glow (0..255 after gamma), never fully off while lit
 static const uint32_t kNightMoon = 0x867E73;   // MOONLIGHT from the 2017 sketch
 static const uint32_t kNightSun = 0xFFB54C;    // SUNLIGHT from the 2017 sketch
+static const uint8_t kNightGreenPct = 30;      // the green die is much brighter than red and blue in this box: scale it down (percent), tune by eye
+static const uint8_t kNightBluePct = 35;       // blue was too strong after the green fix: scale it down too (percent), tune by eye
 
 // Synth notes (docs/design.md, Groove)
 static const uint8_t kSynthNotes = 15;              // major pentatonic over three octaves

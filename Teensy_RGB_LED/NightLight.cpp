@@ -33,8 +33,10 @@ static void show(Ctx &c)
   }
 
   uint8_t r = scaled((uint8_t)(colour >> 16), level);
-  uint8_t g = scaled((uint8_t)(colour >> 8), level);
-  uint8_t b = scaled((uint8_t)colour, level);
+  uint8_t g = scaled((uint8_t)(colour >> 8), (uint16_t)(level * cfg::kNightGreenPct / 100));
+  if (g == 0 && level > 0 && (colour & 0xFF00)) g = 1;   // the dimmed green never drops out while the light is lit
+  uint8_t b = scaled((uint8_t)colour, (uint16_t)(level * cfg::kNightBluePct / 100));
+  if (b == 0 && level > 0 && (colour & 0xFF)) b = 1;
   c.leds.set(0, r); c.leds.set(1, g); c.leds.set(2, b);   // both LEDs show the same colour
   c.leds.set(3, r); c.leds.set(4, g); c.leds.set(5, b);
 }

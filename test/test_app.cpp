@@ -17,8 +17,8 @@ struct Sim {
     }
   }
   void press(unsigned long holdMs) { g_hal.button = true; run(holdMs); g_hal.button = false; run(60); }
-  // Night light shows moonlight (green about 94 % of red) or sunlight (about 71 %).
-  bool isSun() { return g_hal.pwm[1] * 100 < g_hal.pwm[0] * 80; }
+  // Night light shows moonlight (green about 94 % of red) or sunlight (about 71 %), both with green scaled by kNightGreenPct.
+  bool isSun() { return g_hal.pwm[1] * 100 < g_hal.pwm[0] * (37 * cfg::kNightGreenPct / 45); }
   int litChannels() {
     int n = 0;
     for (int i = 0; i < 6; i++) if (g_hal.pwm[i]) n++;
