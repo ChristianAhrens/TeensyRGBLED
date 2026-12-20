@@ -4,6 +4,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Changed
+- Groove synth: it was far too percussive. The four instruments are now sustained and soft (Pad, Drone, Organ, Shimmer, each lasting longer than the 2.4 s loop and swelling in) instead of Beep, Pluck, Bell, Pad, and the eight presets are slow two-tone chord progressions with 1 to 4 changes per loop instead of melodies. Synth voice gain 150 -> 210 to compensate for the lower instrument volumes. Host-tested and rendered, not heard on the box.
+
 ### Fixed
 - Night light looked far too green on the box: the green die is much brighter than red and blue. Green is now scaled to 30 % (`kNightGreenPct` in `Config.h`, blue to 35 % via `kNightBluePct`, after 100 % and 60 % looked too blue). Tuned by eye on the real box; the values are a first guess. Groove colours are not corrected yet.
 

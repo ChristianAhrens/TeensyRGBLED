@@ -50,7 +50,7 @@ static const unsigned long kGrooveStartDelayMs = 400;  // before the first step,
 static const uint8_t kGroovePresets = 8;               // synth presets, and beats (zone 0 = silent)
 static const uint8_t kGrooveDefaultSynth = 2;
 static const uint8_t kGrooveDefaultBeat = 3;
-static const uint8_t kGrooveGainSynth = 150;           // voice gains (0..255), the sum of four voices is clipped
+static const uint8_t kGrooveGainSynth = 210;           // voice gains (0..255), the sum of four voices is clipped
 static const uint8_t kGrooveGainKick = 255;
 static const uint8_t kGrooveGainSnare = 200;
 static const uint8_t kGrooveGlowSynth = 120;           // steady glow of both LEDs while the synth is edited (pot scale, before gamma)

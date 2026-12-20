@@ -62,8 +62,8 @@ void test_groove()
         CHECK(n == kGrooveRest || n < cfg::kSynthNotes);
         if (n != kGrooveRest) notes++;
       }
-      if (p > 0) CHECK(notes >= 2);                       // every real preset has both lines
-      if (p > 0 && line == 0) CHECK(notes >= 4);          // and the lead is busier
+      if (p > 0) CHECK(notes >= 1 && notes <= 4);         // chord changes, not melodies: both lines, few notes
+      if (p > 0) CHECK(grooveNote(p, line, 0) != kGrooveRest);   // a chord sounds from the first step on
     }
   }
   CHECK_EQ(grooveKick(0), 0);
@@ -84,32 +84,41 @@ void test_groove()
   CHECK_EQ(grooveKick(3), 0x1111);                        // four on the floor
   CHECK_EQ(grooveSnare(3), 0x1010);                       // snare on 2 and 4
   CHECK_EQ(grooveSnare(4), 0x4444);                       // the off-beat snare
-  CHECK_EQ(grooveNote(2, 0, 0), 5);
-  CHECK_EQ(grooveNote(2, 0, 3), 10);
-  CHECK_EQ(grooveNote(2, 1, 8), 3);
-  CHECK_EQ(grooveInstrument(2, 0), 1);                    // arpeggio: pluck over beep
-  CHECK_EQ(grooveInstrument(2, 1), 0);
+  CHECK_EQ(grooveNote(2, 0, 0), 5);                       // drift: C6 over E5 ...
+  CHECK_EQ(grooveNote(2, 1, 0), 2);
+  CHECK_EQ(grooveNote(2, 0, 4), 4);                       // ... then A5 over C5
+  CHECK_EQ(grooveNote(2, 1, 4), 0);
+  CHECK_EQ(grooveNote(2, 0, 3), kGrooveRest);             // nothing in between: the chord is held
+  CHECK_EQ(grooveInstrument(2, 0), 0);                    // drift: pad over organ
+  CHECK_EQ(grooveInstrument(2, 1), 2);
   CHECK_EQ(cfg::kGrooveStepMs, 150UL);                    // 100 BPM sixteenths
   CHECK_EQ(cfg::kGrooveSteps, 16);
-  // The instruments: single voice, per-mille steps around the note, sensible lengths.
+  // The instruments: sustained tones, one voice, per-mille steps around the note.
   {
-    static const uint8_t waves[4] = { WAVE_SQUARE, WAVE_PULSE, WAVE_TRIANGLE, WAVE_TRIANGLE };
-    static const uint8_t counts[4] = { 2, 3, 2, 10 };
-    unsigned long minLen[4] = { 200, 200, 900, 1100 };
+    static const uint8_t waves[4] = { WAVE_TRIANGLE, WAVE_TRIANGLE, WAVE_PULSE, WAVE_TRIANGLE };
+    static const uint8_t counts[4] = { 8, 3, 3, 12 };
     for (uint8_t i = 0; i < kSynthInstrumentCount; i++) {
       uint8_t count = 0;
       const SoundStep *st = synthSteps(i, count);
       CHECK_EQ(count, counts[i]);
       CHECK_EQ(st[0].wave, waves[i]);
       CHECK_EQ(st[0].freqStart, 1000);                    // starts exactly on the note
+      CHECK(st[0].volStart > 0);                          // a soft start, no gap between two chords
+      CHECK(st[0].volStart < st[0].volEnd);               // a swell, not a hit
       unsigned long total = 0;
+      unsigned long peakVol = 0;
       for (uint8_t k = 0; k < count; k++) {
         total += st[k].durationMs;
         CHECK(st[k].freqStart >= 990 && st[k].freqStart <= 1010);
         CHECK(st[k].freqEnd >= 990 && st[k].freqEnd <= 1010);
+        CHECK(st[k].durationMs >= 250);                   // nothing percussive: no step under 250 ms
+        if (st[k].volEnd > peakVol) peakVol = st[k].volEnd;
       }
-      CHECK(total >= minLen[i] && total < 1500);
-      CHECK_EQ(st[count - 1].volEnd, 0);                  // every instrument dies away
+      // It lasts longer than the whole 16-step loop, so a held chord never drops out.
+      CHECK(total > cfg::kGrooveStepMs * cfg::kGrooveSteps + 400);
+      CHECK(st[0].durationMs >= 300);                     // and the swell takes its time
+      CHECK(peakVol <= 130);                              // quiet enough to leave room for the drums
+      CHECK_EQ(st[count - 1].volEnd, 0);                  // the fade at the end, only reached without a next chord
     }
     // The drums: a kick sweeps down, a snare is a short body and then noise.
     CHECK(kSoundKick.steps[0].freqStart > kSoundKick.steps[0].freqEnd);
@@ -259,13 +268,13 @@ void test_groove()
     GSim s;
     g_progState.groove.zone[1] = 4;                       // kick on 0, 4, 8, 12 and snare on 2, 6, 10, 14
     s.run(cfg::kGrooveStartDelayMs - 5);
-    CHECK_EQ(s.nextStep(), 0);                            // kick and the lead note C6 (green), bass C5 (red)
-    // LED 1 = line 0 = note 5 = hue 512: green. LED 2 = line 1 = note 0 = hue 0: red.
+    CHECK_EQ(s.nextStep(), 0);                            // kick, the upper chord tone C6 (green), the lower E5 (orange)
+    // LED 1 = line 0 = note 5 = hue 512: green. LED 2 = line 1 = note 2 = hue 204: red with some green.
     CHECK(g_hal.pwm[1] > 0);
     CHECK_EQ(g_hal.pwm[0], 0);
     CHECK_EQ(g_hal.pwm[2], 0);
     CHECK(g_hal.pwm[3] > 0);
-    CHECK_EQ(g_hal.pwm[4], 0);
+    CHECK(g_hal.pwm[4] > 0 && g_hal.pwm[4] < g_hal.pwm[3]);
     CHECK_EQ(g_hal.pwm[5], 0);
     uint8_t glow = gamma8(cfg::kGrooveGlowSynth);
     uint8_t flashed = gamma8(cfg::kGrooveFlashPeak);

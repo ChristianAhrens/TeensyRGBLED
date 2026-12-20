@@ -4,8 +4,10 @@
 
 #define R kGrooveRest
 
-// Instruments: 0 Beep, 1 Pluck, 2 Bell, 3 Pad. Notes: 0 = C5 ... 14 = A7 (pentatonic).
-// Line 0 is the lead (LED 1), line 1 the lower line (LED 2).
+// Instruments (sustained, see SynthSounds.cpp): 0 Pad, 1 Drone, 2 Organ, 3 Shimmer.
+// Notes: 0 = C5 ... 9 = A6 (pentatonic). A note starts a chord tone that keeps
+// sounding until the next note on the same line, so these are chord changes,
+// not melodies. Line 0 is the upper tone (LED 1), line 1 the lower one (LED 2).
 struct SynthPreset {
   uint8_t instrument[2];
   uint8_t note[2][16];
@@ -15,27 +17,27 @@ static const SynthPreset kSynthPresets[cfg::kGroovePresets] PROGMEM = {
   // 0 silent
   { { 0, 0 }, { { R, R, R, R, R, R, R, R, R, R, R, R, R, R, R, R },
                 { R, R, R, R, R, R, R, R, R, R, R, R, R, R, R, R } } },
-  // 1 lullaby: slow bell tune over a soft pad
-  { { 2, 3 }, { { 5, R, R, R, 7, R, R, R, 8, R, R, R, 7, R, R, R },
-                { 0, R, R, R, R, R, R, R, 3, R, R, R, R, R, R, R } } },
-  // 2 arpeggio: a plucked run up and down over a beeping bass
-  { { 1, 0 }, { { 5, 7, 8, 10, 8, 7, 5, R, 3, 5, 7, 8, 7, 5, 3, R },
-                { 0, R, R, R, 0, R, R, R, 3, R, R, R, 2, R, R, R } } },
-  // 3 pulse: steady beeps on the off steps
-  { { 0, 1 }, { { 8, R, 8, R, 7, R, 7, R, 5, R, 5, R, 7, R, 8, R },
-                { 0, R, 0, R, 0, R, 0, R, 3, R, 3, R, 2, R, 2, R } } },
-  // 4 chimes: two bells answering each other
-  { { 2, 2 }, { { 10, R, R, 8, R, R, 7, R, 5, R, R, 7, R, R, 8, R },
-                { 5, R, R, R, R, R, R, R, 3, R, R, R, R, R, R, R } } },
-  // 5 scale: a plucked climb and fall over a pad
-  { { 1, 3 }, { { 0, 1, 2, 3, 4, 5, 6, 7, 8, 7, 6, 5, 4, 3, 2, 1 },
-                { 0, R, R, R, R, R, R, R, 4, R, R, R, R, R, R, R } } },
-  // 6 bounce: beeps leaping up, a doubled bass
-  { { 0, 0 }, { { 5, R, 7, R, 8, R, 10, R, 12, R, 10, R, 8, R, 7, R },
-                { 0, 0, R, R, 2, 2, R, R, 3, 3, R, R, 2, 2, R, R } } },
-  // 7 sparkle: high plucks over a slow bell
-  { { 1, 2 }, { { 12, 10, R, 13, R, 8, 10, R, 14, R, 12, R, 10, R, 13, 8 },
-                { 0, R, R, R, R, R, R, R, 2, R, R, R, R, R, R, R } } },
+  // 1 dawn: two slow chords, A over C, then G over D
+  { { 0, 1 }, { { 4, R, R, R, R, R, R, R, 3, R, R, R, R, R, R, R },
+                { 0, R, R, R, R, R, R, R, 1, R, R, R, R, R, R, R } } },
+  // 2 drift: four chords in a gentle circle
+  { { 0, 2 }, { { 5, R, R, R, 4, R, R, R, 3, R, R, R, 4, R, R, R },
+                { 2, R, R, R, 0, R, R, R, 1, R, R, R, 2, R, R, R } } },
+  // 3 glass: a shimmering high tone over a drone, two chords
+  { { 3, 1 }, { { 7, R, R, R, R, R, R, R, 6, R, R, R, R, R, R, R },
+                { 3, R, R, R, R, R, R, R, 2, R, R, R, R, R, R, R } } },
+  // 4 hall: organ chords rising and falling
+  { { 2, 2 }, { { 3, R, R, R, 5, R, R, R, 4, R, R, R, 2, R, R, R },
+                { 0, R, R, R, 0, R, R, R, 1, R, R, R, 0, R, R, R } } },
+  // 5 stillness: one wide chord held through the whole loop
+  { { 0, 1 }, { { 8, R, R, R, R, R, R, R, R, R, R, R, R, R, R, R },
+                { 3, R, R, R, R, R, R, R, R, R, R, R, R, R, R, R } } },
+  // 6 sinking: shimmer and pad stepping down
+  { { 3, 0 }, { { 4, R, R, R, 3, R, R, R, 2, R, R, R, 1, R, R, R },
+                { 1, R, R, R, R, R, R, R, 0, R, R, R, R, R, R, R } } },
+  // 7 rising: the whole chord climbs, one step every four
+  { { 0, 2 }, { { 2, R, R, R, 3, R, R, R, 4, R, R, R, 5, R, R, R },
+                { 0, R, R, R, 0, R, R, R, 1, R, R, R, 2, R, R, R } } },
 };
 
 uint8_t grooveNote(uint8_t preset, uint8_t line, uint8_t step)

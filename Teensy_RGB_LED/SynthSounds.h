@@ -6,7 +6,7 @@
 #include <stdint.h>
 #include "AudioCore.h"
 
-static const uint8_t kSynthInstrumentCount = 4;   // Beep, Pluck, Bell, Pad
+static const uint8_t kSynthInstrumentCount = 4;   // Pad, Drone, Organ, Shimmer (sustained)
 
 // Frequency in Hz of note 0..14 (C5 D5 E5 G5 A5, then the same one and two octaves higher).
 uint16_t synthNoteHz(uint8_t note);
