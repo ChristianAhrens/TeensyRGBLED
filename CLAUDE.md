@@ -1,14 +1,14 @@
 # TeensyRGBLED: guidance for AI agents
 
-Battery-powered light toy: Teensy 2.0 (ATmega32U4, 5 V, 16 MHz), 2 RGB LEDs, 1 pushbutton, in a metal case. Firmware is a single Arduino sketch. Two programs, Night light and Groove (a drum beat with two synth lines), switched with a long press; it uses a potentiometer (ADC) and a speaker. See `docs/design.md` and `docs/roadmap.md`.
+Battery-powered light toy: Teensy 2.0 (ATmega32U4, 5 V, 16 MHz), 2 RGB LEDs, 1 pushbutton, in a metal case. Firmware is a single Arduino sketch. Three programs, Night light, Synth (five chords) and Drums (five patterns), switched with a long press; it uses a potentiometer (ADC) and a speaker. See `docs/design.md` and `docs/roadmap.md`.
 
 ## Layout
 
-- `Teensy_RGB_LED/`: the firmware, split into modules (`App`, `Button`, `Pot`, `Leds`, `Program(s)`, the two programs `NightLight` and `Groove`, `Hal*`, `pins.h`, `Config.h`). **The folder name must equal the sketch name**, or the Arduino IDE refuses to open it. Only `Hal_arduino.cpp` and the `.ino` may use Arduino functions; everything else must compile on the host.
+- `Teensy_RGB_LED/`: the firmware, split into modules (`App`, `Button`, `Pot`, `Leds`, `Program(s)`, the three programs `NightLight`, `Synth` and `Drums`, `Hal*`, `pins.h`, `Config.h`). **The folder name must equal the sketch name**, or the Arduino IDE refuses to open it. Only `Hal_arduino.cpp` and the `.ino` may use Arduino functions; everything else must compile on the host.
 - `test/`: host tests. Run `make -C test` after every logic change. It does not compile the AVR-specific code.
-- `tools/`: host tools. `make -C tools sounds` renders every sound, the four synth instruments and the Groove (default, each synth preset, each beat) to WAV for auditioning.
-- Sound engine (four voices): pure logic in `AudioCore`, `AudioPower`, `Audio`, `Sounds`, `SynthSounds`, `GroovePatterns`; design in `docs/audio-engine.md`. The AVR glue (`Audio_avr.cpp`, `AudioDriver`) is written but only switches on when `LED1_BLUE_PIN` is not 9 (`AUDIO_ENABLED` in `pins.h`).
-- `docs/`: `building.md`, `hardware.md`, `firmware.md` (including known quirks), `design.md` (the two programs; the old six-program concept is kept below it for history, git tag `six-programs`), `architecture.md` (firmware plan), `audio-engine.md` (sound engine), `roadmap.md`.
+- `tools/`: host tools. `make -C tools sounds` renders every sound, the five Synth chords, the chord progressions and the five Drums patterns to WAV for auditioning.
+- Sound engine (four voices): pure logic in `AudioCore`, `AudioPower`, `Audio`, `Sounds`, `Chords`, `DrumPatterns`; design in `docs/audio-engine.md`. The AVR glue (`Audio_avr.cpp`, `AudioDriver`) is written but only switches on when `LED1_BLUE_PIN` is not 9 (`AUDIO_ENABLED` in `pins.h`).
+- `docs/`: `building.md`, `hardware.md`, `firmware.md` (including known quirks), `design.md` (the three programs; the old six-program concept is kept below it for history, git tag `six-programs`), `architecture.md` (firmware plan), `audio-engine.md` (sound engine), `roadmap.md`.
 - `.claude/agents/`, `.claude/skills/`: project agents and skills.
 
 ## Hardware facts (source of truth: `docs/hardware.md`)

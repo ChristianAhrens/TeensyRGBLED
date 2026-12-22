@@ -51,7 +51,8 @@ void test_pot();
 void test_color();
 void test_app();
 void test_night();
-void test_groove();
+void test_synth();
+void test_drums();
 void test_pottest();
 void test_audio();
 

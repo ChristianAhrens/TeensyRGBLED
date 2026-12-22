@@ -68,7 +68,8 @@ void AudioCore::apply(Voice &v, uint32_t elapsed)
   // Progress through the step in 1/256. elapsed < dur here, so frac <= 255.
   uint8_t frac = v.dur ? (uint8_t)((elapsed << 8) / v.dur) : 0;
   uint16_t inc = (uint16_t)((int32_t)v.inc0 + (((int32_t)v.inc1 - (int32_t)v.inc0) * frac >> 8));
-  int16_t vol = (int16_t)v.vol0 + (((int16_t)v.vol1 - (int16_t)v.vol0) * frac >> 8);
+  // 32-bit product: on the AVR an int has 16 bits, and a fade like 255 -> 0 times frac up to 255 would overflow it.
+  int16_t vol = (int16_t)((int32_t)v.vol0 + ((((int32_t)v.vol1 - (int32_t)v.vol0) * frac) >> 8));
   uint8_t amp = (uint8_t)(((uint16_t)vol * ((uint16_t)v.gain + 1)) >> 8);
   AUDIO_ATOMIC_BEGIN();
   v.inc = inc;

@@ -17,8 +17,8 @@ struct Sim {
     }
   }
   void press(unsigned long holdMs) { g_hal.button = true; run(holdMs); g_hal.button = false; run(60); }
-  // Night light shows moonlight (green about 94 % of red) or sunlight (about 71 %), both with green scaled by kNightGreenPct.
-  bool isSun() { return g_hal.pwm[1] * 100 < g_hal.pwm[0] * (37 * cfg::kNightGreenPct / 45); }
+  // Night light shows moonlight (green about 94 % of red) or sunlight (about 71 %), both with green scaled by kLedGreenPct.
+  bool isSun() { return g_hal.pwm[1] * 100 < g_hal.pwm[0] * (37 * cfg::kLedGreenPct / 45); }
   int litChannels() {
     int n = 0;
     for (int i = 0; i < 6; i++) if (g_hal.pwm[i]) n++;
@@ -28,7 +28,7 @@ struct Sim {
 
 void test_app()
 {
-  CHECK_EQ(kProgramCount, 2);
+  CHECK_EQ(kProgramCount, 3);
   // The box starts on the Night light: both LEDs show moonlight.
   {
     Sim s;
@@ -45,7 +45,7 @@ void test_app()
     s.press(100);
     CHECK(!s.isSun());
   }
-  // A long press switches: all six channels flash first, then the Groove starts clean.
+  // A long press switches: all six channels flash first, then the Synth starts clean.
   {
     Sim s;
     s.press(100);                                // sunlight now, state that must not survive
@@ -70,11 +70,11 @@ void test_app()
     CHECK_EQ(s.app.currentProgram(), 1);
     CHECK(s.app.mode() == App::RUN);
   }
-  // The switch goes round: Night light, Groove, Night light, which starts clean (moonlight).
+  // The switch goes round: Night light, Synth, Drums, Night light, which starts clean (moonlight).
   {
     Sim s;
     s.press(100);                                // sunlight
-    for (int i = 0; i < 2; i++) {
+    for (int i = 0; i < 3; i++) {
       g_hal.button = true;
       s.run(cfg::kLongPressMs + cfg::kDebounceMs + 5);
       g_hal.button = false;
@@ -136,7 +136,7 @@ void test_app()
   }
   // Audio: going back to the Night light plays its own sound.
   {
-    Sim s(1);
+    Sim s(2);
     g_hal.button = true;
     s.run(cfg::kLongPressMs + cfg::kDebounceMs + 5);
     CHECK_EQ(s.app.currentProgram(), 0);

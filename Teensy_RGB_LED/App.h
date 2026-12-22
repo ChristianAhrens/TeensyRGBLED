@@ -1,4 +1,4 @@
-// Mode manager: runs one of the two programs, and switches to the other on a
+// Mode manager: runs one of the three programs, and switches to the next on a
 // long press. Follows docs/design.md and docs/architecture.md.
 #ifndef APP_H
 #define APP_H

@@ -1,5 +1,6 @@
 #include "Color.h"
 #include "Compat.h"
+#include "Config.h"
 
 // Gamma 2.2: round(255 * (i / 255) ^ 2.2). Note that the lowest values map to
 // 0, so features that need a visible dim floor must add their own minimum.
@@ -40,4 +41,20 @@ void hueToRgb(uint16_t hue, uint8_t &r, uint8_t &g, uint8_t &b)
     case 4:  r = f;       g = 0;       b = 255;     break;  // blue to magenta
     default: r = 255;     g = 0;       b = 255 - f; break;  // magenta to red
   }
+}
+
+void ledBalance(uint8_t &r, uint8_t &g, uint8_t &b)
+{
+  (void)r;
+  g = (uint8_t)((g * (uint16_t)cfg::kLedGreenPct + 50) / 100);
+  b = (uint8_t)((b * (uint16_t)cfg::kLedBluePct + 50) / 100);
+}
+
+void ledColour(uint16_t hue, uint8_t level, uint8_t &r, uint8_t &g, uint8_t &b)
+{
+  hueToRgb(hue, r, g, b);
+  ledBalance(r, g, b);
+  r = (uint8_t)((r * (uint16_t)level + 127) / 255);
+  g = (uint8_t)((g * (uint16_t)level + 127) / 255);
+  b = (uint8_t)((b * (uint16_t)level + 127) / 255);
 }

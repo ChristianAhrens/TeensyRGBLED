@@ -5,6 +5,15 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 ## [Unreleased]
 
 ### Changed
+- **Three programs instead of two:** the combined Groove (a beat with two synth lines) sounded rough on the small speaker and was hard to follow, so it is split. **Synth:** three voices hold one of five chords (C, Am, F, G, Em, in close voicings so any order of switching sounds smooth), the pot picks the chord, a short press switches the pot to the loudness and back, the LEDs show the chord's colour, breathe against each other and glide to the next colour. **Drums:** a drum machine with kick, snare, hi-hat and tom, five clearly different patterns (house, rock, breakbeat, slow, tribal, each with its own tempo), the pot picks the pattern or the loudness, the LEDs glow in the pattern's colour and flash with each drum. The Night light is unchanged. Host-tested (9882 checks) and rendered to WAV; not heard on the box.
+- The pot takes over a job (chord, pattern, loudness) only once it is moved after the program starts or after a press, so a press never changes the sound by itself. A chord or pattern counts once the knob has rested on it for 80 ms, so a fast sweep does not start the ones in between.
+- The LED colour balance (`kLedGreenPct`, `kLedBluePct`, renamed from `kNightGreenPct` and `kNightBluePct`) now applies to all programs, through `ledColour()` in `Color.cpp`.
+- The old Groove (`Groove.*`, `GroovePatterns.*`, `SynthSounds.*`) is removed; it is in the git history (last in commit `d89a61b`).
+
+### Fixed
+- **A 16-bit `int` overflow in the sound player** (`AudioCore::apply`): the volume step times the progress through the step overflowed on the AVR whenever a step changed the volume by more than 128 (the kick, snare and tom decays, 255 to 0, from the middle of the step on), so the second half of every such decay had the wrong volume. It was hidden from the host tests, which use a 32-bit `int`. The product is now 32-bit. This may have contributed to the rough sound; it is not proven that it did, and it is untested on the box.
+
+### Changed
 - Groove synth: it was far too percussive. The four instruments are now sustained and soft (Pad, Drone, Organ, Shimmer, each lasting longer than the 2.4 s loop and swelling in) instead of Beep, Pluck, Bell, Pad, and the eight presets are slow two-tone chord progressions with 1 to 4 changes per loop instead of melodies. Synth voice gain 150 -> 210 to compensate for the lower instrument volumes. Host-tested and rendered, not heard on the box.
 
 ### Fixed

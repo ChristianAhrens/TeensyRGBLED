@@ -12,7 +12,8 @@ int main()
   test_app();
   test_audio();
   test_night();
-  test_groove();
+  test_synth();
+  test_drums();
   test_pottest();
   printf("%d checks, %d failures\n", g_checks, g_failures);
   return g_failures == 0 ? 0 : 1;

@@ -37,28 +37,34 @@ static const unsigned long kNightFadeMs = 60UL * 1000UL;          // then it fad
 static const uint8_t kNightMinLevel = 4;       // dimmest glow (0..255 after gamma), never fully off while lit
 static const uint32_t kNightMoon = 0x867E73;   // MOONLIGHT from the 2017 sketch
 static const uint32_t kNightSun = 0xFFB54C;    // SUNLIGHT from the 2017 sketch
-static const uint8_t kNightGreenPct = 30;      // the green die is much brighter than red and blue in this box: scale it down (percent), tune by eye
-static const uint8_t kNightBluePct = 35;       // blue was too strong after the green fix: scale it down too (percent), tune by eye
+// LED colour balance, used by every program: the green and blue dies look much
+// brighter than red in this box, so they are scaled down (percent), tuned by eye.
+static const uint8_t kLedGreenPct = 30;
+static const uint8_t kLedBluePct = 35;
 
-// Synth notes (docs/design.md, Groove)
-static const uint8_t kSynthNotes = 15;              // major pentatonic over three octaves
+// A chord or pattern picked with the pot counts after the knob has rested on it this long.
+static const unsigned long kPickSettleMs = 80;
 
-// Groove: synth lines plus drums on four voices (docs/design.md)
-static const unsigned long kGrooveStepMs = 150;        // a 16th note at 100 BPM
-static const uint8_t kGrooveSteps = 16;
-static const unsigned long kGrooveStartDelayMs = 400;  // before the first step, so the audio output is awake
-static const uint8_t kGroovePresets = 8;               // synth presets, and beats (zone 0 = silent)
-static const uint8_t kGrooveDefaultSynth = 2;
-static const uint8_t kGrooveDefaultBeat = 3;
-static const uint8_t kGrooveGainSynth = 210;           // voice gains (0..255), the sum of four voices is clipped
-static const uint8_t kGrooveGainKick = 255;
-static const uint8_t kGrooveGainSnare = 200;
-static const uint8_t kGrooveGlowSynth = 120;           // steady glow of both LEDs while the synth is edited (pot scale, before gamma)
-static const uint8_t kGrooveGlowBeat = 60;             // ... and while the beat is edited
-static const uint8_t kGrooveFlashPeak = 160;           // an ordinary drum flash
-static const unsigned long kGrooveFlashMs = 110;
-static const uint8_t kGrooveEditPeak = 255;            // the drums flash brighter while the beat is edited ...
-static const unsigned long kGrooveEditMs = 220;        // ... and for longer
+// Volume of the Synth and the Drums: the pot sets a voice gain between these (0..255).
+static const uint8_t kVolumeMinGain = 25;              // never fully silent, so the box never seems dead
+
+// Synth: three voices play a chord (docs/design.md)
+static const uint8_t kSynthChords = 5;
+static const uint8_t kSynthVoices = 3;
+static const uint8_t kSynthDefaultChord = 0;
+static const uint8_t kSynthDefaultGain = 190;
+static const unsigned long kSynthBreathMs = 4000;      // one LED breath (up and down)
+static const uint8_t kSynthBreathFloor = 70;           // the dimmest point of a breath, of the loudness level (0..255)
+static const uint16_t kSynthHueStepsPerSec = 1800;     // how fast the LED colour glides to the next chord's colour
+static const uint16_t kSynthHueOffset = 160;           // LED 2 is this far round the colour wheel from LED 1
+
+// Drums: kick, snare, hi-hat and tom on four voices (docs/design.md)
+static const uint8_t kDrumPatterns = 5;
+static const uint8_t kDrumSteps = 16;
+static const unsigned long kDrumStartDelayMs = 400;    // before the first step, so the audio output is awake
+static const uint8_t kDrumDefaultPattern = 1;
+static const uint8_t kDrumDefaultGain = 200;
+static const uint8_t kDrumGlow = 110;                  // steady glow in the pattern's colour while a pattern is chosen (0..255, before gamma)
 
 }  // namespace cfg
 

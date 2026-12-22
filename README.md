@@ -12,12 +12,13 @@ It began in 2017 as a toy for a toddler, but it turned out far too rugged to han
 
 ## What it does
 
-The box has two little programs. **Hold the button for two seconds** to switch from one to the other. The LEDs flash and a short sound tells you which one has started. It always wakes up in the Night light.
+The box has three little programs. **Hold the button for two seconds** to switch to the next one. The LEDs flash and a short sound tells you which one has started. It always wakes up in the Night light.
 
 | # | Program | What you do with it |
 |---|---------|---------------------|
-| 1 | **Night light** | A calm, silent bedside lamp in moonlight or sunlight colours. The knob sets the brightness, a short press changes the colour, and the light slowly fades itself out after 20 minutes. Green is dimmed (`kNightGreenPct`) to compensate for the bright green LED. |
-| 2 | **Groove** | A drum beat (kick and snare) plays all the time under two soft, sustained synth tones that slowly change chord. A short press switches between changing the synth and changing the beat, and the knob picks the next preset of whichever you are changing. The two LEDs take the colours of the two synth lines and flash with the kick and the snare. |
+| 1 | **Night light** | A calm, silent bedside lamp in moonlight or sunlight colours. The knob sets the brightness, a short press changes the colour, and the light slowly fades itself out after 20 minutes. Green and blue are dimmed (`kLedGreenPct`, `kLedBluePct`) to compensate for the bright green and blue LEDs. |
+| 2 | **Synth** | A soft chord that holds on and on. The knob picks one of five chords that flow into each other (C, Am, F, G, Em). A short press switches the knob to the loudness, and another press back. The LEDs show the chord's colour and breathe slowly. |
+| 3 | **Drums** | A drum machine that loops one of five patterns (house, rock, breakbeat, slow, tribal). The knob picks the pattern. A short press switches the knob to the loudness, and another press back. The LEDs glow in the pattern's colour and flash with the kick, snare, hi-hat and tom. |
 
 The box was meant to have six programs and a menu, and it did for a while (see the git tag `six-programs`), but it is now deliberately smaller. Nothing is stored when the box is switched off. The details are in the [design document](docs/design.md).
 
@@ -27,10 +28,10 @@ There is a single line of development, `master`, and it is a construction site. 
 
 | Area | State |
 |------|-------|
-| Concept and program design | **Done** in [docs/design.md](docs/design.md): two programs, Night light and Groove. Timings, tones and colours are starting values that need tuning on the real box. |
-| Firmware architecture | **Planned** in [docs/architecture.md](docs/architecture.md), partly out of date since the cut to two programs. |
-| Firmware | **Written and unit-tested on the host:** button, knob, LEDs, the program switch, Night light and Groove. The first version (before the cut to two programs) was uploaded to the box and compiled in the Arduino IDE. The current one has only been syntax-checked against stubs. |
-| Sound engine | **Four voices, written and unit-tested on the host** (voices, sound player, power state). You can listen to the sounds and the Groove on a computer, see [docs/building.md](docs/building.md). The timer and interrupt code for pin 9 is tested against stub registers. Nothing has been heard on the real speaker, and the CPU load of four voices has not been measured. |
+| Concept and program design | **Done** in [docs/design.md](docs/design.md): three programs, Night light, Synth and Drums. Timings, tones and colours are starting values that need tuning on the real box. |
+| Firmware architecture | **Planned** in [docs/architecture.md](docs/architecture.md), partly out of date since the cut to fewer programs. |
+| Firmware | **Written and unit-tested on the host:** button, knob, LEDs, the program switch, Night light, Synth and Drums. The first version (six programs) was uploaded to the box and compiled in the Arduino IDE. The current one has only been syntax-checked against stubs. |
+| Sound engine | **Four voices, written and unit-tested on the host** (voices, sound player, power state). You can listen to the sounds, chords and drum patterns on a computer, see [docs/building.md](docs/building.md). The timer and interrupt code for pin 9 is tested against stub registers. Nothing has been heard on the real speaker, and the CPU load of four voices has not been measured. |
 | Hardware changes | **Done** (owner's report): LED 1 blue moved to pin 15, potentiometer on pin 21 and speaker on pin 9 added, see below. |
 
 The firmware has been uploaded to the box, but it is still being brought up: the first run showed that `LED1_BLUE_PIN` had to be changed to 15, which is now the default. Nothing is verified on the box yet beyond that.
@@ -43,7 +44,7 @@ For the open questions and the work packages see the [roadmap](docs/roadmap.md).
 
 | Document | What is in it |
 |----------|---------------|
-| [docs/design.md](docs/design.md) | The two programs (current plan), and the old six-program concept for history |
+| [docs/design.md](docs/design.md) | The three programs (current plan), and the old six-program concept for history |
 | [docs/architecture.md](docs/architecture.md) | How the firmware is structured, the audio engine plan, tests and milestones |
 | [docs/audio-engine.md](docs/audio-engine.md) | The sound engine: timer setup, voices, sound format, power policy and bring-up plan |
 | [docs/hardware.md](docs/hardware.md) | Pin map, planned rewiring, the speaker circuit and its power estimates |
@@ -91,7 +92,7 @@ These tests do not compile the Arduino-specific code, so a green run does not pr
 Teensy_RGB_LED/          Arduino sketch (folder name must match the .ino name)
   Teensy_RGB_LED.ino     setup() and loop() only
   App, Button, Pot,      Program switch, input handling, LEDs,
-  Leds, Program(s),      the two programs (NightLight, Groove)
+  Leds, Program(s),      the three programs (NightLight, Synth, Drums)
   Audio*, Sounds
   Hal*, pins.h, Config.h Hardware access, pins and tunable constants
 test/                    Host-side tests of the logic (make -C test)

@@ -1,32 +1,60 @@
 # Design
 
-## Current plan: two programs (supersedes everything below)
+## Current plan: three programs (supersedes everything below)
 
-Status: **implemented and host-tested, not run on the box.** The six-program concept below, with its selection mode, was cut down after the first bring-up (the pot proved unreliable for a while, and a menu driven by it was a lot of machinery). The six-program firmware is kept at the git tag `six-programs`. **Everything below this section is the old concept, kept for history**, except that the Night light spec (program 6) still holds.
+Status: **implemented and host-tested, not run on the box.** The six-program concept below, with its selection mode, was cut down after the first bring-up, and the two-program version that followed (Night light and a combined Groove of synth and drums) was split again: the combination sounded rough on the small speaker, and two things playing at once made it hard to hear what each did. The six-program firmware is kept at the git tag `six-programs`. **Everything below this section is the old concept, kept for history**, except that the Night light spec (program 6) still holds.
 
-The box has **two programs**. A **long press (2 s)** switches to the other one, with a short flash of all six LED channels and a sound that tells which program starts. It always powers up in the Night light. Nothing is stored.
+The box has **three programs**. A **long press (2 s)** switches to the next one (Night light, Synth, Drums, and round again), with a short flash of all six LED channels and a sound that tells which program starts. It always powers up in the Night light. Nothing is stored.
 
 | # | Program | What you do with it |
 |---|---------|---------------------|
-| 1 | **Night light** | As specified under "Program 6: Night light" below, silent. A short press toggles moon and sun, the pot is the brightness. The 20 minute idle clock now simply restarts with the program. |
-| 2 | **Groove** | A beat and two synth lines play constantly. A short press toggles between editing the synth and the beat, and the pot picks the preset of the part being edited. |
+| 1 | **Night light** | As specified under "Program 6: Night light" below, silent. A short press toggles moon and sun, the pot is the brightness. The 20 minute idle clock simply restarts with the program. Unchanged. |
+| 2 | **Synth** | A chord holds on and on. The pot picks one of five chords; a short press switches the pot to the loudness, and another press back. |
+| 3 | **Drums** | A drum machine that loops a pattern. The pot picks one of five patterns; a short press switches the pot to the loudness, and another press back. |
 
-### Groove
+### Controls shared by Synth and Drums
 
-- **Voices (four):** voice 0 and 1 are the two synth lines, voice 2 the kick, voice 3 the snare. This needed the sound engine to grow from two to four voices, see [audio-engine.md](audio-engine.md).
-- **Clock:** 16 steps of 150 ms (sixteenth notes at 100 BPM), looping. Every note and every drum hit starts on a step, so the sound is always on the beat grid. A change of preset takes effect at the next step.
-- **Synth presets (8):** each preset is two sustained chord tones (a dyad) that change on the beat grid, from a pentatonic scale (presets use C5 to G6), each line with its own instrument (Pad, Drone, Organ, Shimmer: soft, slowly swelling tones, nothing percussive). A note keeps sounding until the next note on its line replaces it with a soft swell (every instrument lasts longer than the 2.4 s loop and never starts from silence). The presets are slow chord progressions with 1 to 4 changes per loop. **Preset 0 is silent.** The tables are in `GroovePatterns.cpp`.
-- **Beats (8):** each beat is a kick pattern and a snare pattern of 16 steps, from sparse to busy. **Beat 0 is silent.**
-- **Start:** synth preset 2 ("drift": four chords, pad over organ) and beat 3 (four on the floor, snare on 2 and 4), editing the synth, silent for the first 400 ms so the audio output is awake. The pot is **ignored until it moves**, so the defaults play even if the knob rests in another zone.
-- **Controls:** the pot is split into 8 zones (with hysteresis) and picks the preset of the part being edited. A **short press toggles** between editing the synth and the beat; the newly edited part **jumps to the pot position** at once (as decided for the old programs). The other part keeps what it had.
-- **LEDs:** LED 1 shows the colour of the last note on line 0 and LED 2 of line 1 (the hue wheel, 15 notes around it). Both glow softly, a **kick flashes LED 1** and a **snare flashes LED 2**. While the **synth is edited** the glow is stronger and the flashes short; while the **beat is edited** the glow is dim and the flashes brighter and longer, so the edited half can be seen.
-- **Sounds:** the kick is the falling triangle sweep from the old Rhythm machine. The snare is new: a short triangle body, then a noise burst. Both are untuned.
-- **Gains:** synth voices 210, kick 255, snare 200 (of 255). Four voices at full volume would leave the 9-bit PWM range, so the engine clips the sum; in the WAV renderer the default groove stays below the limit (peak about 0.8 of full scale). Loudness, not clipping, is the real issue on the tiny speaker.
-- **Switching sound:** Night light plays one soft low note, Groove a quick rising arpeggio.
+- **Two jobs for the pot:** *choose* (chord or pattern) and *loudness*. A short press toggles between them. It starts on *choose*.
+- **The knob takes over only when it is moved.** After the program starts, and after every press, the pot is ignored until it really moves, and then the chosen job follows it. So a press never changes the sound by itself, and the loudness never jumps to wherever the knob happens to rest. (The old Groove jumped to the knob position on a press; with the loudness as a job that would be a nasty surprise.)
+- **A choice counts once the knob has rested on it for 80 ms** (`kPickSettleMs`). Turning the knob quickly from the first chord to the last does not start the ones in between.
+- **Loudness** is the voice gain, from a minimum of 25 (never fully silent, so the box never seems dead) to 255, on a squared curve so that the lower half of the knob is not nearly as loud as the upper half. The loudness is kept when switching between the two jobs, and reset when the program starts.
+- **LEDs:** colours go through the box's green and blue balance (`kLedGreenPct`, `kLedBluePct`), like the Night light.
 
-**Cut from the old line-up:** Colour studio, Dice, Safe cracker, and the separate Synth and Rhythm machine, together with the selection mode, the selection sounds and the shared random generator. The git history and the tag `six-programs` have them.
+### Synth
 
-**Open:** all timings, colours, notes and gains are untuned starting values, to be adjusted by ear and eye on the box. Whether four voices fit the CPU is unmeasured (the audio bring-up mode counts loop passes for that). The snare and kick need to be heard on the real speaker.
+- **Voices:** voices 1 to 3 hold the three notes of the chord. Voice 0 is left alone because the switching sound is still playing on it when the program starts.
+- **Chords (5):** the I, vi, IV, V and iii chords of C major, in close voicings, so that from one chord to the next at most two voices move and by a step or two (all three move only from F to G, by a step each). The pot visits them in this order: **C** (G4 C5 E5), **Am** (A4 C5 E5), **F** (A4 C5 F5), **G** (B4 D5 G5), **Em** (G4 B4 E5). Em shares two notes with C and one with Am. Any order of switching sounds smooth, because no voice ever jumps by more than a fourth. The tests check that.
+- **Switching:** a voice whose note does not change keeps sounding; only the voices that move are started again, and they swell in from a quiet start (volume 40 up to 85 over 0.5 s), so a chord change is a soft swell and not a gap. A pitch glide between the notes would be smoother still, but needs a change in the sound engine, and is open.
+- **Tone:** a soft triangle at a low volume (85, so that three voices at full loudness stay inside the output range). The three voices are detuned by a few tenths of a percent (0, +0.3, -0.3 %) so that they beat slowly (about 2 Hz) and shimmer instead of sounding as three locked tones. The sound lasts eight minutes; a voice that has run out is started again.
+- **Start:** chord C at loudness 190, with the first notes swelling in from the first moment.
+- **LEDs:** both LEDs take the chord's colour (C warm orange, Am magenta, F green, G blue, Em yellow-green); LED 2 sits 160 steps (about 31 degrees) further round the colour wheel. While you choose the chord the two LEDs **breathe against each other** (one swells while the other dims, a 4 s cycle), at a brightness that follows the loudness. While you set the loudness they **hold steady** at the loudness, so the level can be read. When the chord changes the colour **glides** to the new one the short way round the wheel (about 0.3 s) instead of jumping.
+
+### Drums
+
+- **Voices:** one per drum: 0 kick, 1 snare, 2 hi-hat, 3 tom.
+- **Clock:** 16 steps per loop; each pattern has its own tempo (the length of one sixteenth). Every hit starts on a step. A new pattern, and its tempo, takes effect at the next step.
+- **Patterns (5),** chosen to be clearly different in tempo, density and drums:
+
+  | # | Name | Tempo | Kick | Snare | Hat | Tom |
+  |---|------|-------|------|-------|-----|-----|
+  | 0 | **House** | 125 BPM (120 ms) | four on the floor | 2 and 4 | off-beats | none |
+  | 1 | **Rock** | 100 BPM (150 ms) | 1, 3 and the "and" of 3 | 2 and 4 | steady eighths | none |
+  | 2 | **Breakbeat** | 88 BPM (170 ms) | broken (steps 0, 3, 10) | 2, 4 and a ghost note | all sixteenths | a fill at the end |
+  | 3 | **Slow** | 65 BPM (230 ms) | steps 0 and 6 | step 8 only | light, every 4th | one at the end |
+  | 4 | **Tribal** | 150 BPM (100 ms) | steps 0 and 8 | steps 6 and 14 | none | six toms carry the groove |
+
+  The data is in `DrumPatterns.cpp` (bit i = step i); the tests pin it.
+- **Sounds:** the kick (falling triangle sweep 600 to 250 Hz), the snare (a short body, then noise), a hi-hat (a short high burst of noise) and a tom (a slower, lower triangle sweep). Balance at full loudness: kick 255, snare 200, hat 120, tom 220 (of 255), scaled by the loudness.
+- **Start:** pattern 1 (Rock) at loudness 200, after 400 ms of silence so that the audio output is awake.
+- **LEDs:** both LEDs glow in the pattern's colour (house blue, rock green, breakbeat magenta, slow yellow, tribal cyan), dimly while you choose, and as bright as the loudness while you set it. Over the glow the drums flash: **kick red and tom orange on LED 1, snare yellow and hat white on LED 2**, each fading in 55 to 160 ms.
+
+### Sounds when switching
+
+Night light: one soft low note. Synth: a soft rising chord (C E G). Drums: three quick tom hits.
+
+**Cut from the old line-up:** Colour studio, Dice, Safe cracker, the combined Groove with its 8 synth presets and 8 beats, the selection mode, the selection sounds and the shared random generator. The git history and the tag `six-programs` have the first ones; the Groove is in the commit before this split (`d89a61b`).
+
+**Open:** all timings, colours, notes and gains are untuned starting values, to be adjusted by ear and eye on the box. Whether the CPU copes with four voices is unmeasured (the audio bring-up mode counts loop passes for that); the Synth uses three, the Drums up to four. The tones and drums need to be heard on the real speaker.
 
 ---
 

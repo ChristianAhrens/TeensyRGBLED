@@ -131,7 +131,7 @@ These assume 5 V, a 2.5 V swing around the mean, the 8 ohm speaker resistance on
 
 ## Potentiometer (decided)
 
-**Taper: linear.** Both programs assume the knob position maps evenly onto its value (eight equal Groove preset zones, and a Night light brightness that follows the knob). A logarithmic (audio) taper puts the wiper at only about 10 to 20 % of the voltage at mid-rotation, so half the travel would be squeezed into a small part of the range. A linear pot is marked **B** (for example B250K), an audio taper **A**. If the marking is worn off, measure with a multimeter at mid-rotation: a linear pot reads about half the total on each side.
+**Taper: linear.** Both programs assume the knob position maps evenly onto its value (five equal zones for the chords and the patterns, and a Night light brightness that follows the knob). A logarithmic (audio) taper puts the wiper at only about 10 to 20 % of the voltage at mid-rotation, so half the travel would be squeezed into a small part of the range. A linear pot is marked **B** (for example B250K), an audio taper **A**. If the marking is worn off, measure with a multimeter at mid-rotation: a linear pot reads about half the total on each side.
 
 **Value: 250 kOhm linear** is the one on hand and good enough. It is above the usual advice, which is the main thing to watch:
 
@@ -207,4 +207,4 @@ Examples: `104` is 10 followed by four zeros, which is 100,000 pF = 100 nF. A fu
 
 ## LED colour balance
 
-On the owner's box the green LED die looks much brighter than red and blue (the LED resistor values are unknown). The Night light therefore scales green to `kNightGreenPct` (30 %, first guess) and blue to `kNightBluePct` (35 %; 100 % and 60 % were too blue) in `Config.h`. Tune these by eye. The Groove hues are not corrected yet.
+On the owner's box the green and blue LED dies look much brighter than red (the LED resistor values are unknown). Every program therefore scales green to `kLedGreenPct` (30 %, first guess) and blue to `kLedBluePct` (35 %; for the Night light's near-white colours, 100 % and 60 % for blue were too blue) in `Config.h`, through `ledColour()` and `ledBalance()` in `Color.cpp`. Tune these by eye. A side effect is that saturated greens and blues are dimmer than saturated reds.

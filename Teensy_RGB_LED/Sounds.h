@@ -15,12 +15,15 @@ struct SoundRef {
 };
 
 // Played on voice 0 when a long press switches to a program: index 0 = Night
-// light (one soft, low note), 1 = Groove (a quick rising arpeggio).
-extern const SoundRef kSwitchSounds[2];
+// light (one soft, low note), 1 = Synth (a soft rising chord), 2 = Drums (three
+// quick tom hits).
+extern const SoundRef kSwitchSounds[3];
 
-// The Groove drums.
+// The drums.
 extern const SoundRef kSoundKick;         // falling sweep
 extern const SoundRef kSoundSnare;        // a short tone, then a burst of noise
+extern const SoundRef kSoundHat;          // a short, high burst of noise
+extern const SoundRef kSoundTom;          // a slower, lower sweep
 
 // Every sound, for the host renderer and the audio bring-up mode.
 extern const SoundRef *const kAllSounds[];

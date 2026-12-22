@@ -23,11 +23,11 @@ make -C tools sounds-speaker   # the same with a rough imitation of a tiny speak
 afplay tools/build/sounds/all.wav
 ```
 
-Besides the plain sounds (the two switching sounds, kick and snare), it renders the four synth instruments, each as `synth_<name>_note` (the C6 demo note) and `synth_<name>_run` (the scale up and down), and the Groove for two bars: `groove_default` (the start state), `groove_synth1` to `groove_synth7` (each synth preset over the default beat) and `groove_beat1` to `groove_beat7` (each beat under the default synth). They use the same note tables, instruments and patterns as the firmware, with its voice gains. To list the names, or to render only some, run the tool directly:
+Besides the plain sounds (the three switching sounds, kick, snare, hat and tom), it renders the five Synth chords held for 4 s (`synth_chord_C`, `synth_chord_Am`, `synth_chord_F`, `synth_chord_G`, `synth_chord_Em`), the progression in the order of the pot (`synth_progression`) and in a jumpy order (`synth_progression_jumps`), and the five Drums patterns for two loops (`drums_house`, `drums_rock`, `drums_breakbeat`, `drums_slow`, `drums_tribal`). They use the same chords and patterns as the firmware, with its voice gains. To list the names, or to render only some, run the tool directly:
 
 ```
 ./tools/build/render_sounds --list
-./tools/build/render_sounds --out tools/build/sounds synth_bell_run groove_default
+./tools/build/render_sounds --out tools/build/sounds synth_progression drums_rock
 ```
 
 A file that would clip at the preview gain is scaled down, and the tool says so.

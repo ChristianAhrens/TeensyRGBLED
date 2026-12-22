@@ -68,15 +68,15 @@ void test_night()
     s.startNight();
     CHECK(s.app.mode() == App::RUN);
     CHECK(near(g_hal.pwm[0], 0x86, 600));
-    CHECK(near(g_hal.pwm[1], 0x7E, 600, cfg::kNightGreenPct));
-    CHECK(near(g_hal.pwm[2], 0x73, 600, cfg::kNightBluePct));
+    CHECK(near(g_hal.pwm[1], 0x7E, 600, cfg::kLedGreenPct));
+    CHECK(near(g_hal.pwm[2], 0x73, 600, cfg::kLedBluePct));
     CHECK(s.same());
 
     // Short press: sun, then moon again.
     s.press();
     CHECK(near(g_hal.pwm[0], 0xFF, 600));
-    CHECK(near(g_hal.pwm[1], 0xB5, 600, cfg::kNightGreenPct));
-    CHECK(near(g_hal.pwm[2], 0x4C, 600, cfg::kNightBluePct));
+    CHECK(near(g_hal.pwm[1], 0xB5, 600, cfg::kLedGreenPct));
+    CHECK(near(g_hal.pwm[2], 0x4C, 600, cfg::kLedBluePct));
     CHECK(s.same());
     s.press();
     CHECK(near(g_hal.pwm[0], 0x86, 600));
@@ -144,7 +144,7 @@ void test_night()
     CHECK_EQ(g_hal.pwm[0], 0);
   }
 
-  // Switching to the Groove and back starts clean: moonlight, timer reset, whatever it was before.
+  // Switching through the Synth and the Drums and back starts clean: moonlight, timer reset, whatever it was before.
   {
     NightSim s;
     s.startNight();
@@ -154,10 +154,12 @@ void test_night()
     s.longHold();
     CHECK_EQ(s.app.currentProgram(), 1);
     s.longHold();
+    CHECK_EQ(s.app.currentProgram(), 2);
+    s.longHold();
     CHECK_EQ(s.app.currentProgram(), 0);
     s.run(300);
     CHECK(near(g_hal.pwm[0], 0x86, 600));             // moon again, lit
-    CHECK(near(g_hal.pwm[1], 0x7E, 600, cfg::kNightGreenPct));
+    CHECK(near(g_hal.pwm[1], 0x7E, 600, cfg::kLedGreenPct));
     s.runLong(cfg::kNightIdleMs - 5000);              // and a full 20 minutes again
     CHECK(g_hal.pwm[0] > 0);
   }

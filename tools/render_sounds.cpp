@@ -1,10 +1,10 @@
 // Renders the firmware's sounds to WAV files with the real AudioCore code, so
 // they can be auditioned on a computer (for example with "afplay").
 //
-// It renders every sound of Sounds.cpp, the four synth instruments (one note and
-// a run up and down the scale) and the Groove (the default, every synth preset
-// over the default beat and every beat under the default synth), built from the
-// same tables the firmware uses (SynthSounds.cpp, GroovePatterns.cpp).
+// It renders every sound of Sounds.cpp, the four Synth chords (held for 4 s), the
+// chord progression C - Am - F - G (changing every 2 s, the way the pot would
+// change it) and the four Drums patterns (two loops each), built from the same
+// tables the firmware uses (Chords.cpp, DrumPatterns.cpp).
 //
 // Usage: render_sounds [--out DIR] [--hp HZ] [--list] [name ...]
 //   --hp HZ   apply a 2nd-order high-pass at HZ as a rough imitation of a tiny
@@ -19,8 +19,8 @@
 #include <vector>
 #include "AudioCore.h"
 #include "Sounds.h"
-#include "SynthSounds.h"
-#include "GroovePatterns.h"
+#include "Chords.h"
+#include "DrumPatterns.h"
 #include "Config.h"
 
 static const float kPi = 3.14159265358979f;
@@ -60,7 +60,8 @@ struct Item {
   std::string name;
   std::vector<Event> events;
   uint8_t gain[kAudioVoices];
-  Item() { for (uint8_t v = 0; v < kAudioVoices; v++) gain[v] = 255; }
+  unsigned long endMs;      // 0 = until the last sound has ended; the Synth's tones last minutes, so it sets this
+  Item() : endMs(0) { for (uint8_t v = 0; v < kAudioVoices; v++) gain[v] = 255; }
 };
 
 static unsigned long durationOf(const SoundStep *steps, uint8_t count)
@@ -78,6 +79,7 @@ static void renderItem(const Item &item, unsigned tailMs, HighPass &hp, std::vec
     unsigned long end = item.events[e].ms + durationOf(item.events[e].steps, item.events[e].count);
     if (end > total) total = end;
   }
+  if (item.endMs) total = item.endMs;
   total += tailMs;
 
   AudioCore core;
@@ -105,27 +107,34 @@ static void add(Item &item, unsigned long ms, uint8_t voice, const SoundStep *st
   item.events.push_back(e);
 }
 
-// Two bars of the Groove with a synth preset and a beat, played the way
-// Groove.cpp plays them: the two synth lines on voices 0 and 1, the kick on
-// voice 2 and the snare on voice 3, a 16th note every 150 ms, with the
-// firmware's voice gains.
-static void addGroove(Item &item, uint8_t synth, uint8_t beat)
+// The Synth the way Synth.cpp plays it: the three chord voices on voices 1 to 3.
+// A voice whose note does not change is not started again.
+static const uint8_t kSynthFirstVoice = 1;
+
+static void addChord(Item &item, unsigned long ms, uint8_t chord, uint8_t previous)
 {
-  item.gain[0] = item.gain[1] = cfg::kGrooveGainSynth;
-  item.gain[2] = cfg::kGrooveGainKick;
-  item.gain[3] = cfg::kGrooveGainSnare;
-  for (unsigned bar = 0; bar < 2; bar++) {
+  uint8_t count;
+  const SoundStep *steps = chordSteps(count);
+  for (uint8_t v = 0; v < cfg::kSynthVoices; v++) {
+    item.gain[kSynthFirstVoice + v] = cfg::kSynthDefaultGain;
+    if (previous != 0xFF && chordHz(previous, v) == chordHz(chord, v)) continue;
+    add(item, ms, (uint8_t)(kSynthFirstVoice + v), steps, count, chordHz(chord, v));
+  }
+}
+
+// The Drums the way Drums.cpp plays them: a 16th note every drumStepMs(pattern),
+// one voice per drum, with the firmware's balance and default loudness.
+static void addDrums(Item &item, uint8_t pattern)
+{
+  static const uint8_t balance[kDrumCount] = { 255, 200, 120, 220 };
+  const SoundRef *sounds[kDrumCount] = { &kSoundKick, &kSoundSnare, &kSoundHat, &kSoundTom };
+  for (uint8_t d = 0; d < kDrumCount; d++) item.gain[d] = (uint8_t)(balance[d] * cfg::kDrumDefaultGain / 255);
+  for (unsigned loop = 0; loop < 2; loop++) {
     for (unsigned step = 0; step < 16; step++) {
-      unsigned long ms = (bar * 16 + step) * cfg::kGrooveStepMs;
-      for (uint8_t line = 0; line < 2; line++) {
-        uint8_t note = grooveNote(synth, line, (uint8_t)step);
-        if (note == kGrooveRest) continue;
-        uint8_t count;
-        const SoundStep *steps = synthSteps(grooveInstrument(synth, line), count);
-        add(item, ms, line, steps, count, synthNoteHz(note));
+      unsigned long ms = (loop * 16 + step) * drumStepMs(pattern);
+      for (uint8_t d = 0; d < kDrumCount; d++) {
+        if ((drumMask(pattern, d) >> step) & 1U) add(item, ms, d, sounds[d]->steps, sounds[d]->count);
       }
-      if (grooveKick(beat) & (1U << step)) add(item, ms, 2, kSoundKick.steps, kSoundKick.count);
-      if (grooveSnare(beat) & (1U << step)) add(item, ms, 3, kSoundSnare.steps, kSoundSnare.count);
     }
   }
 }
@@ -139,32 +148,28 @@ static void buildItems(std::vector<Item> &items)
     add(it, 0, 0, kAllSounds[i]->steps, kAllSounds[i]->count);
     items.push_back(it);
   }
-  // The instruments: the demo note (C6), then a run up and down the scale.
-  for (uint8_t inst = 0; inst < kSynthInstrumentCount; inst++) {
-    uint8_t count;
-    const SoundStep *steps = synthSteps(inst, count);
-    Item one;
-    one.name = std::string("synth_") + synthInstrumentName(inst) + "_note";
-    add(one, 0, 0, steps, count, synthNoteHz(5));
-    items.push_back(one);
-
-    Item run;
-    run.name = std::string("synth_") + synthInstrumentName(inst) + "_run";
-    unsigned long t = 0;
-    for (int n = 0; n < 15; n++, t += 110) add(run, t, 0, steps, count, synthNoteHz((uint8_t)n));
-    for (int n = 13; n >= 0; n--, t += 110) add(run, t, 0, steps, count, synthNoteHz((uint8_t)n));
-    items.push_back(run);
-  }
-  // The Groove: the start state, then each synth preset over the default beat and each beat under the default synth.
-  Item d; d.name = "groove_default"; addGroove(d, cfg::kGrooveDefaultSynth, cfg::kGrooveDefaultBeat); items.push_back(d);
-  for (uint8_t p = 1; p < cfg::kGroovePresets; p++) {
-    Item it; it.name = "groove_synth" + std::string(1, (char)('0' + p));
-    addGroove(it, p, cfg::kGrooveDefaultBeat);
+  // The Synth: each chord held for 4 s, then the progression in the order of the pot.
+  for (uint8_t ch = 0; ch < cfg::kSynthChords; ch++) {
+    Item it; it.name = std::string("synth_chord_") + chordName(ch);
+    addChord(it, 0, ch, 0xFF);
+    it.endMs = 4000;
     items.push_back(it);
   }
-  for (uint8_t b = 1; b < cfg::kGroovePresets; b++) {
-    Item it; it.name = "groove_beat" + std::string(1, (char)('0' + b));
-    addGroove(it, cfg::kGrooveDefaultSynth, b);
+  {
+    Item it; it.name = "synth_progression";
+    for (uint8_t ch = 0; ch < cfg::kSynthChords; ch++) addChord(it, ch * 2000UL, ch, ch == 0 ? 0xFF : (uint8_t)(ch - 1));
+    it.endMs = cfg::kSynthChords * 2000UL;
+    items.push_back(it);
+    Item back; back.name = "synth_progression_jumps";   // the same chords in a jumpy order, C G Em Am F C
+    static const uint8_t order[] = { 0, 3, 4, 1, 2, 0 };
+    for (unsigned k = 0; k < 6; k++) addChord(back, k * 2000UL, order[k], k == 0 ? 0xFF : order[k - 1]);
+    back.endMs = 6 * 2000UL;
+    items.push_back(back);
+  }
+  // The Drums: every pattern for two loops.
+  for (uint8_t p = 0; p < cfg::kDrumPatterns; p++) {
+    Item it; it.name = std::string("drums_") + drumPatternName(p);
+    addDrums(it, p);
     items.push_back(it);
   }
 }

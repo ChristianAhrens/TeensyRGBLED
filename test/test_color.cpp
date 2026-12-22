@@ -1,5 +1,6 @@
 #include <stdlib.h>
 #include "Color.h"
+#include "Config.h"
 #include "test_helpers.h"
 
 static void rgb(uint16_t hue, int &r, int &g, int &b)
@@ -37,4 +38,22 @@ void test_color()
   for (int i = 0; i < 255; i++) if (gamma8(i) > gamma8(i + 1)) mono = false;
   CHECK(mono);
   CHECK(gamma8(128) < 128);
+
+  // The LED balance: red is untouched, green and blue are scaled by the configured percentages.
+  {
+    uint8_t r = 200, g = 200, b = 200;
+    ledBalance(r, g, b);
+    CHECK_EQ(r, 200);
+    CHECK_EQ(g, (200 * cfg::kLedGreenPct + 50) / 100);
+    CHECK_EQ(b, (200 * cfg::kLedBluePct + 50) / 100);
+    // A hue at a level: pure red at half level, and level 0 is dark.
+    ledColour(0, 128, r, g, b);
+    CHECK_EQ(r, 128);
+    CHECK_EQ(g, 0);
+    CHECK_EQ(b, 0);
+    ledColour(512, 0, r, g, b);                          // green, dark
+    CHECK(r == 0 && g == 0 && b == 0);
+    ledColour(512, 255, r, g, b);                        // green at full level: balanced
+    CHECK_EQ(g, (255 * cfg::kLedGreenPct + 50) / 100);
+  }
 }

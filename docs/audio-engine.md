@@ -6,7 +6,7 @@ Status: **implemented and host-tested** (`AudioCore`, `AudioPower`, the `Audio` 
 
 From [design.md](design.md):
 
-- **Four voices at once** (Groove: two synth lines, a kick and a snare). The engine had two voices for the old Synth and Rhythm machine.
+- **Four voices at once** (Drums: kick, snare, hat and tom; Synth: three chord voices). The engine had two voices for the old Synth and Rhythm machine.
 - **Real volume control** per voice (rhythm machine volume states).
 - **Sweeps** (kick as a falling sweep, selection sounds), **very short ticks**, **noise** (hi-hat, dice rattle) and **notes** with different envelopes (beep, pluck, pad with vibrato).
 - **Never blocking**, **click-free**, and **silent with near-zero battery drain** in Night light and between sounds.

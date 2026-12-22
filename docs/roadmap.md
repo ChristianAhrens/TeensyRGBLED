@@ -41,18 +41,19 @@
 ### Work packages
 
 - [ ] Hardware: resolder LED 1 blue to pin 15, add the pot and the speaker.
-- [x] **Scope cut to two programs** (Night light and Groove, a long press switches), after the first bring-up. The six-program firmware is the git tag `six-programs`.
+- [x] **Scope cut to two programs** (Night light and Groove, a long press switches), after the first bring-up, **then split into three** (Night light, Synth, Drums) because the combined Groove sounded rough and was hard to follow. The six-program firmware is the git tag `six-programs`.
 - [x] Non-blocking core: scheduler, debounced button with short/long press detection, smoothed pot reading, non-blocking sound player (host-tested).
   The plan is in [architecture.md](architecture.md), partly out of date.
   - [x] Night light (host-tested, not yet run on the box).
-  - [x] Groove: four voices, two synth lines and kick and snare, eight synth presets and eight beats, edit toggle on a short press (host-tested, not yet run on the box).
+  - [x] Synth: three voices hold one of five chords, the pot picks the chord or the loudness (host-tested, not yet run on the box).
+  - [x] Drums: five patterns with kick, snare, hat and tom, the pot picks the pattern or the loudness (host-tested, not yet run on the box).
 - [x] Sound engine on Timer 3, now with **four voices**, volume, noise and sweeps. Design in [audio-engine.md](audio-engine.md).
   - [x] `AudioCore`, `AudioPower` and the `Audio` facade with host tests.
   - [x] The thin AVR glue (`Audio_avr.cpp`, `AudioDriver`) and a bring-up mode. Run against stub registers on a computer only. The six-program build, with the glue switched off, compiled in the Arduino IDE; the enabled glue has not been confirmed there yet.
-  - [x] Host WAV renderer for auditioning sounds and the Groove on the Mac (`make -C tools sounds`).
+  - [x] Host WAV renderer for auditioning sounds, chords and patterns on the Mac (`make -C tools sounds`).
   - [ ] Measure the CPU load of four voices with the bring-up mode (loop passes per second with and without sound). If it is too high: fewer simultaneous voices, or a lower sample rate.
   - [ ] Run the bring-up mode on the breadboard and fill in the checklist in [audio-engine.md](audio-engine.md) (current draw, pops, resistor and capacitor values).
-- [ ] Tune the Groove and the Night light by ear and eye on the box (presets, beats, kick and snare, gains, flash levels). The snare and the 4-voice mix have never been heard on the speaker.
+- [ ] Tune the Synth, the Drums and the Night light by ear and eye on the box (chords, patterns, gains, LED colours and balance). Nothing of the Synth and the Drums has been heard on the speaker yet.
 - [ ] Decide what to do about loudness (the speaker is quiet): a hole or grille in the case, a lower series resistor, or an amplifier stage.
 - [ ] Update `docs/hardware.md` and `CLAUDE.md` pin lists, README usage, and add a manual test checklist.
 
